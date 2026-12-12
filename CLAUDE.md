@@ -39,6 +39,8 @@ nothing on file says so; silence would read as "no limits".
 - OpenRouter's `-1` is not a price: the price depends on the model a router picks. Its context `0` means unknown.
 - `:free` and `:batch` rows carry their own price, so plain ids are merged first.
 - On models.dev a reseller can list a paid model at $0. The maker's own row wins (`provider_rank`).
+- Both keep listing a model its vendor has switched off, at its old price. Shutdown dates and silent rerouting
+  (a call to one model answered by another) come from the vendors' deprecation pages, as facts.
 - models.dev takes benchmark results from rivals' and testers' pages too; `is_makers_page` decides whose they are.
 
 ## Tests

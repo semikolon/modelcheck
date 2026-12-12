@@ -2,7 +2,7 @@
 name = "modelcheck"
 version = "0.3.0"
 edition = "2021"
-description = "Fast one-shot cross-provider LLM model info lookup (availability + pricing + context) — kills the wrongly-assumed-unavailable / wrong-price failure class"
+description = "Looks up an AI model (LLM or decision model such as Jev and SubQ Snap): price, context, who sells it, benchmarks, documented limits and shutdown date, each with its source"
 repository = "https://github.com/semikolon/modelcheck"
 license = "MIT"
 

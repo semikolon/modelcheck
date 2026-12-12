@@ -120,7 +120,10 @@
    ],
    "retired": [
     "drex-max-v1.1",
-    "drex-max-finance"
+    "drex-max-finance",
+    "drex-v2.0",
+    "drex-v1.5",
+    "drex-max"
    ],
    "kind": "decision",
    "context": 262144,
@@ -304,6 +307,222 @@
   }
  ],
  "facts": [
+  {
+   "models": [
+    "gpt-5"
+   ],
+   "kind": "limit",
+   "text": "Switched off at OpenAI on 11 December 2026; it names gpt-6.2-sol as the replacement",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "| Dec 11, 2026 | gpt-5, gpt-5-2025-08-07 | Deprecated | gpt-6.2-sol | Jun 11, 2026 |"
+   }
+  },
+  {
+   "models": [
+    "gpt-5-mini"
+   ],
+   "kind": "limit",
+   "text": "Switched off at OpenAI on 11 December 2026; it names gpt-6.1-terra as the replacement",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "| Dec 11, 2026 | gpt-5-mini, gpt-5-mini-2025-08-07 | Deprecated | gpt-6.1-terra | Jun 11, 2026 |"
+   }
+  },
+  {
+   "models": [
+    "gpt-5-nano"
+   ],
+   "kind": "limit",
+   "text": "Switched off at OpenAI on 11 December 2026; it names gpt-6-luna as the replacement",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "| Dec 11, 2026 | gpt-5-nano, gpt-5-nano-2025-08-07 | Deprecated | gpt-6-luna | Jun 11, 2026 |"
+   }
+  },
+  {
+   "models": [
+    "o3"
+   ],
+   "kind": "limit",
+   "text": "Switched off at OpenAI on 11 December 2026; it names gpt-6.2-sol as the replacement",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "| Dec 11, 2026 | o3, o3-2025-04-16 | Deprecated | gpt-6.2-sol | Jun 11, 2026 |"
+   }
+  },
+  {
+   "models": [
+    "gpt-4.1-nano"
+   ],
+   "kind": "limit",
+   "text": "Switched off at OpenAI on 23 October 2026",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "| Oct 23, 2026 | gpt-4.1-nano, gpt-4.1-nano-2025-04-14 |"
+   }
+  },
+  {
+   "models": [
+    "gpt-4o"
+   ],
+   "kind": "limit",
+   "text": "OpenAI switches it off on 14 January 2027; it names gpt-6-luna as the replacement",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "| Jan 14, 2027 | GPT-4o (gpt-4o-2024-08-06, gpt-4o-2024-11-20) | Deprecated | gpt-6-luna | Oct 14, 2026 |"
+   }
+  },
+  {
+   "models": [
+    "gpt-4o-mini"
+   ],
+   "kind": "limit",
+   "text": "OpenAI switches it off on 14 January 2027; it names gpt-6-luna as the replacement",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "| Jan 14, 2027 | GPT-4o mini (gpt-4o-mini-2024-07-18) | Deprecated | gpt-6-luna | Oct 14, 2026 |"
+   }
+  },
+  {
+   "models": [
+    "gpt-4.1"
+   ],
+   "kind": "limit",
+   "text": "OpenAI switches it off on 14 January 2027; it names gpt-6-luna as the replacement",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "| Jan 14, 2027 | GPT-4.1 (gpt-4.1-2025-04-14) | Deprecated | gpt-6-luna | Oct 14, 2026 |"
+   }
+  },
+  {
+   "models": [
+    "gpt-4.1-mini"
+   ],
+   "kind": "limit",
+   "text": "OpenAI switches it off on 14 January 2027; it names gpt-6-luna as the replacement",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "| Jan 14, 2027 | GPT-4.1 mini (gpt-4.1-mini-2025-04-14) | Deprecated | gpt-6-luna | Oct 14, 2026 |"
+   }
+  },
+  {
+   "models": [
+    "gpt-5.4-nano"
+   ],
+   "kind": "limit",
+   "text": "OpenAI switches it off on 1 April 2027; it names gpt-6-luna as the replacement",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "| Apr 1, 2027 | gpt-5.4-nano, gpt-5.4-nano-2026-03-17 | Deprecated | gpt-6-luna | Oct 1, 2026 |"
+   }
+  },
+  {
+   "models": [
+    "gpt-5.1"
+   ],
+   "kind": "limit",
+   "text": "OpenAI switches it off on 1 April 2027; it names gpt-6.2-sol as the replacement",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "| Apr 1, 2027 | gpt-5.1, gpt-5.1-2025-11-13 | Deprecated | gpt-6.2-sol | Oct 1, 2026 |"
+   }
+  },
+  {
+   "models": [
+    "gpt-5.3-codex"
+   ],
+   "kind": "limit",
+   "text": "OpenAI switches it off on 1 April 2027; it names gpt-6.2-sol as the replacement",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "| Apr 1, 2027 | gpt-5.3-codex | Deprecated | gpt-6.2-sol | Oct 1, 2026 |"
+   }
+  },
+  {
+   "models": [
+    "gemini-4-argon"
+   ],
+   "kind": "limit",
+   "text": "From 15 December 2026 Google answers it with gemini-4-carbon, at that model's price",
+   "source": {
+    "url": "https://aistudio.google.com/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "will automatically route to gemini-4-carbon"
+   }
+  },
+  {
+   "models": [
+    "gemini-3.5-flash"
+   ],
+   "kind": "limit",
+   "text": "Google answers it with gemini-3.6-flash, so that model's behaviour applies",
+   "source": {
+    "url": "https://aistudio.google.com/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "automatically routes API requests to gemini-3.6-flash"
+   }
+  },
+  {
+   "models": [
+    "gemini-3.7-flash"
+   ],
+   "kind": "limit",
+   "text": "Google answers it with gemini-3.8-flash, so that model's behaviour applies",
+   "source": {
+    "url": "https://aistudio.google.com/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "automatically routes API requests to gemini-3.8-flash"
+   }
+  },
+  {
+   "models": [
+    "gemini-2.5-flash"
+   ],
+   "kind": "limit",
+   "text": "Google answers it with gemini-3.5-flash-lite, at that model's price",
+   "source": {
+    "url": "https://aistudio.google.com/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "API requests to gemini-2.5-flash automatically route to the replacement model, gemini-3.5-flash-lite"
+   }
+  },
+  {
+   "models": [
+    "gemini-2.5-pro"
+   ],
+   "kind": "limit",
+   "text": "Google answers it with gemini-3.8-flash, at that model's price",
+   "source": {
+    "url": "https://aistudio.google.com/docs/deprecations.md",
+    "read": "2026-12-12",
+    "quote": "API requests to gemini-2.5-pro automatically route to the replacement model, gemini-3.8-flash"
+   }
+  },
+  {
+   "models": [
+    "drex-v2.0"
+   ],
+   "kind": "limit",
+   "text": "Retired at Nace.AI, whose own API answers it with Drex Max v1.2",
+   "source": {
+    "url": "https://www.nace.ai/drex.md",
+    "read": "2026-12-12",
+    "quote": "Retired ids still work and are answered by Drex Max v1.2 at its price"
+   }
+  },
   {
    "models": [
     "jev-1.14",

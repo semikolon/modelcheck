@@ -484,8 +484,20 @@ fn curated_matches(m: &CuratedModel, needle: &str) -> bool {
         .into_iter()
         .chain(&m.also)
         .chain(&m.retired)
-        .any(|n| matches(n, needle))
+        .any(|n| matches(n, needle) || loose(n).contains(&loose(needle)))
         || matches(&format!("{} {}", m.vendor, m.name), needle)
+}
+
+// "drex-v2.0" and "Drex 2.0" are one name.
+fn loose(s: &str) -> String {
+    norm(s)
+        .split(' ')
+        .map(|t| match t.strip_prefix('v') {
+            Some(n) if n.starts_with(|c: char| c.is_ascii_digit()) => n,
+            _ => t,
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 // A models.dev id often lacks the "-preview" suffix that OpenRouter carries
@@ -1485,7 +1497,7 @@ mod tests {
         for f in &curated.facts {
             for m in &f.models {
                 let id = canonical_id(m);
-                let vendor_id = ["claude-", "gpt-", "gemini-"].iter().any(|p| id.starts_with(p));
+                let vendor_id = ["claude-", "gpt-", "gemini-", "o3"].iter().any(|p| id.starts_with(p));
                 assert!(known.contains(&id) || vendor_id, "{m}");
             }
         }
@@ -1566,12 +1578,29 @@ claude-opus-5-5   LLM, released 22 Sep 2026
 
     #[test]
     fn nothing_known_is_said_out_loud() {
-        let t = text("drex-v2.0", "drex-v2.0", "2026-12-12");
-        assert!(t.contains("leaves OpenRouter 15 Dec 2026"), "{t}");
+        let t = text("bison-1", "bison-1", "2026-12-12");
         assert!(t.contains("Not known: no weak spots on file for this model"), "{t}");
         assert!(text("span-01", "span-01", "2026-12-12").contains("context size not known"));
         assert!(text("span-01", "span-01", "2026-12-12").contains("benchmarks: none on file"));
         assert!(text("solon", "solon-1.0", "2026-12-12").contains("endpoint not known"));
+    }
+
+    #[test]
+    fn a_model_on_its_way_out_says_so_and_a_retired_name_finds_its_successor() {
+        let t = text("drex-v2.0", "drex-v2.0", "2026-12-12");
+        assert!(t.contains("leaves OpenRouter 15 Dec 2026"), "{t}");
+        assert!(t.contains("Retired at Nace.AI"), "{t}");
+        // once the catalogue drops it, the name leads to the model that answers
+        let curated = facts::load();
+        let needle = norm("Drex 2.0");
+        let mut rows = BTreeMap::new();
+        merge_curated_models(&curated, &Query::new(&needle, &curated), 0, &mut rows);
+        let ids: Vec<&str> = rows.values().map(|r| r.id.as_str()).collect();
+        assert_eq!(ids, ["drex-max-v1.2"]);
+        // a switched-off model is listed by the catalogues as if it were for sale
+        let off = facts::load();
+        let nano = off.facts.iter().find(|f| f.models == ["gpt-5-nano"]).unwrap();
+        assert!(nano.text.as_ref().unwrap().starts_with("Switched off at OpenAI"));
     }
 
     #[test]
