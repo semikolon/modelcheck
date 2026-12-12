@@ -468,7 +468,7 @@
     "gemini-3.5-flash"
    ],
    "kind": "limit",
-   "text": "Google answers it with gemini-3.6-flash, so that model's behaviour applies",
+   "text": "Google answers it with gemini-3.6-flash and lists no price for 3.5 Flash any more",
    "source": {
     "url": "https://aistudio.google.com/docs/deprecations.md",
     "read": "2026-12-12",
@@ -480,7 +480,7 @@
     "gemini-3.7-flash"
    ],
    "kind": "limit",
-   "text": "Google answers it with gemini-3.8-flash, so that model's behaviour applies",
+   "text": "Google answers it with gemini-3.8-flash and lists no price for 3.7 Flash any more",
    "source": {
     "url": "https://aistudio.google.com/docs/deprecations.md",
     "read": "2026-12-12",
