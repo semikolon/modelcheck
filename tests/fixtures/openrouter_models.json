@@ -1,0 +1,1056 @@
+{
+ "data": [
+  {
+   "id": "baseten/bison-1",
+   "canonical_slug": "baseten/bison-1-20261120",
+   "hugging_face_id": "baselabs/bison-1",
+   "is_open_weight": true,
+   "name": "Baseten: Bison 1",
+   "created": 1795210416,
+   "description": "Bison 1 is a 31B decision model from Base Labs, Baseten's research team, built on Gemma 4 31B. Given a state (text, JSON, or images) and typed questions (yes/no, multiple...",
+   "context_length": 135168,
+   "architecture": {
+    "modality": "text+image->decisions",
+    "input_modalities": [
+     "text",
+     "image"
+    ],
+    "output_modalities": [
+     "decisions"
+    ],
+    "tokenizer": "Other",
+    "instruct_type": null
+   },
+   "pricing": {
+    "prompt": "0.0000001",
+    "completion": "0"
+   },
+   "top_provider": {
+    "context_length": 135168,
+    "max_completion_tokens": 121651,
+    "is_moderated": false
+   },
+   "per_request_limits": null,
+   "supported_parameters": [],
+   "default_parameters": {},
+   "supported_voices": null,
+   "knowledge_cutoff": null,
+   "expiration_date": null,
+   "links": {
+    "details": "/api/v1/models/baseten/bison-1-20261120/endpoints"
+   },
+   "endpoints": [
+    "/api/alpha/decisions"
+   ]
+  },
+  {
+   "id": "perplexity/pplx-decider-v1.3:free",
+   "canonical_slug": "perplexity/pplx-decider-v1.3-20261112",
+   "hugging_face_id": null,
+   "is_open_weight": false,
+   "name": "Perplexity: Decider V1.3 (free)",
+   "created": 1794507462,
+   "description": "Decider V1.3 is a decision model from Perplexity, succeeding [Decider V1.2](/perplexity/pplx-decider-v1.2). Instead of generating text, it reads content passed as `state` (text, JSON, or images) and returns typed, probabilistic answers...",
+   "context_length": 262144,
+   "architecture": {
+    "modality": "text+image->decisions",
+    "input_modalities": [
+     "text",
+     "image"
+    ],
+    "output_modalities": [
+     "decisions"
+    ],
+    "tokenizer": "Other",
+    "instruct_type": null
+   },
+   "pricing": {
+    "prompt": "0",
+    "completion": "0"
+   },
+   "top_provider": {
+    "context_length": 262144,
+    "max_completion_tokens": 235929,
+    "is_moderated": false
+   },
+   "per_request_limits": null,
+   "supported_parameters": [],
+   "default_parameters": {},
+   "supported_voices": null,
+   "knowledge_cutoff": null,
+   "expiration_date": null,
+   "links": {
+    "details": "/api/v1/models/perplexity/pplx-decider-v1.3-20261112/endpoints"
+   },
+   "endpoints": [
+    "/api/alpha/decisions",
+    "/api/alpha/extractions"
+   ],
+   "benchmarks": {
+    "design_arena": [],
+    "artificial_analysis": {
+     "intelligence_index": null,
+     "coding_index": null,
+     "agentic_index": null,
+     "finance_and_accounting_index": null,
+     "strategy_and_ops_index": null,
+     "legal_index": null,
+     "healthcare_and_medical_index": null,
+     "engineering_index": null,
+     "economics_index": null,
+     "cyber_index": null,
+     "openness_index": null,
+     "multilingual_index": null,
+     "decision_index": 70
+    }
+   }
+  },
+  {
+   "id": "typesafe/jev-1.14",
+   "canonical_slug": "typesafe/jev-1.14-20261014",
+   "hugging_face_id": null,
+   "is_open_weight": false,
+   "name": "TypeSafe: Jev 1.14",
+   "created": 1792021417,
+   "description": "Jev 1.14 is the latest version of Jev, TypeSafe's structured decision model and the first of its System One models. System One models make fast, structured decisions for software, returning...",
+   "context_length": 262144,
+   "architecture": {
+    "modality": "text+image->decisions",
+    "input_modalities": [
+     "text",
+     "image"
+    ],
+    "output_modalities": [
+     "decisions"
+    ],
+    "tokenizer": "Other",
+    "instruct_type": null
+   },
+   "pricing": {
+    "prompt": "0.000000042",
+    "completion": "0"
+   },
+   "top_provider": {
+    "context_length": 262144,
+    "max_completion_tokens": 235929,
+    "is_moderated": false
+   },
+   "per_request_limits": null,
+   "supported_parameters": [],
+   "default_parameters": {},
+   "supported_voices": null,
+   "knowledge_cutoff": null,
+   "expiration_date": null,
+   "links": {
+    "details": "/api/v1/models/typesafe/jev-1.14-20261014/endpoints"
+   },
+   "endpoints": [
+    "/api/alpha/decisions"
+   ],
+   "benchmarks": {
+    "design_arena": [],
+    "artificial_analysis": {
+     "intelligence_index": null,
+     "coding_index": null,
+     "agentic_index": null,
+     "finance_and_accounting_index": null,
+     "strategy_and_ops_index": null,
+     "legal_index": null,
+     "healthcare_and_medical_index": null,
+     "engineering_index": null,
+     "economics_index": null,
+     "cyber_index": null,
+     "openness_index": null,
+     "multilingual_index": null,
+     "decision_index": 66
+    }
+   }
+  },
+  {
+   "id": "nace-ai/drex-v2.0",
+   "canonical_slug": "nace-ai/drex-v2.0-20261009",
+   "hugging_face_id": null,
+   "is_open_weight": false,
+   "name": "Nace.AI: Drex v2.0",
+   "created": 1791827066,
+   "description": "Drex v2.0 is a 35B mixture-of-experts decision model (3B active) from Nace.AI, the larger successor to [Drex v1.5](https://openrouter.ai/nace-ai/drex-v1.5). Given a state (text or JSON) and typed questions (yes/no, multiple choice,...",
+   "context_length": 131072,
+   "architecture": {
+    "modality": "text->decisions",
+    "input_modalities": [
+     "text"
+    ],
+    "output_modalities": [
+     "decisions"
+    ],
+    "tokenizer": "Other",
+    "instruct_type": null
+   },
+   "pricing": {
+    "prompt": "0.00000006",
+    "completion": "0"
+   },
+   "top_provider": {
+    "context_length": 131072,
+    "max_completion_tokens": 117964,
+    "is_moderated": false
+   },
+   "per_request_limits": null,
+   "supported_parameters": [],
+   "default_parameters": {},
+   "supported_voices": null,
+   "knowledge_cutoff": null,
+   "expiration_date": "2026-12-15",
+   "links": {
+    "details": "/api/v1/models/nace-ai/drex-v2.0-20261009/endpoints"
+   },
+   "endpoints": [
+    "/api/alpha/decisions"
+   ],
+   "benchmarks": {
+    "design_arena": [],
+    "artificial_analysis": {
+     "intelligence_index": null,
+     "coding_index": null,
+     "agentic_index": null,
+     "finance_and_accounting_index": null,
+     "strategy_and_ops_index": null,
+     "legal_index": null,
+     "healthcare_and_medical_index": null,
+     "engineering_index": null,
+     "economics_index": null,
+     "cyber_index": null,
+     "openness_index": null,
+     "multilingual_index": null,
+     "decision_index": 62
+    }
+   }
+  },
+  {
+   "id": "openai/gpt-6.1-sol",
+   "canonical_slug": "openai/gpt-6.1-sol-20260929",
+   "hugging_face_id": null,
+   "is_open_weight": false,
+   "name": "OpenAI: GPT-6.1 Sol",
+   "created": 1790702882,
+   "description": "GPT-6.1 Sol is an upgrade to GPT-6 Sol from OpenAI, positioned below the flagship GPT-6 Astra in the GPT-6 series. It is suited for agentic coding, computer use, document-heavy professional...",
+   "context_length": 1050000,
+   "architecture": {
+    "modality": "text+image+file->text",
+    "input_modalities": [
+     "file",
+     "image",
+     "text"
+    ],
+    "output_modalities": [
+     "text"
+    ],
+    "tokenizer": "GPT",
+    "instruct_type": null
+   },
+   "pricing": {
+    "prompt": "0.000002",
+    "completion": "0.00001",
+    "web_search": "0.01",
+    "input_cache_read": "0.0000001",
+    "input_cache_write": "0.0000025",
+    "overrides": [
+     {
+      "min_prompt_tokens": 272000,
+      "prompt": "0.000004",
+      "completion": "0.000015",
+      "input_cache_read": "0.0000002",
+      "input_cache_write": "0.000005"
+     }
+    ]
+   },
+   "top_provider": {
+    "context_length": 1050000,
+    "max_completion_tokens": 128000,
+    "is_moderated": true
+   },
+   "per_request_limits": null,
+   "supported_parameters": [
+    "include_reasoning",
+    "max_completion_tokens",
+    "max_tokens",
+    "reasoning",
+    "reasoning_effort",
+    "response_format",
+    "seed",
+    "structured_outputs",
+    "tool_choice",
+    "tools",
+    "verbosity"
+   ],
+   "default_parameters": {},
+   "supported_voices": null,
+   "knowledge_cutoff": null,
+   "expiration_date": null,
+   "links": {
+    "details": "/api/v1/models/openai/gpt-6.1-sol-20260929/endpoints"
+   },
+   "endpoints": [
+    "/api/v1/chat/completions",
+    "/api/v1/completions",
+    "/api/v1/messages",
+    "/api/v1/responses"
+   ],
+   "benchmarks": {
+    "design_arena": [
+     {
+      "arena": "agents",
+      "category": "androidnative",
+      "elo": 1182,
+      "win_rate": 48.7,
+      "rank": 16
+     },
+     {
+      "arena": "agents",
+      "category": "blender3d",
+      "elo": 1239,
+      "win_rate": 60,
+      "rank": 2
+     },
+     {
+      "arena": "agents",
+      "category": "codetovideo",
+      "elo": 1168,
+      "win_rate": 52.9,
+      "rank": 17
+     },
+     {
+      "arena": "agents",
+      "category": "fullstack",
+      "elo": 1304,
+      "win_rate": 47.9,
+      "rank": 16
+     },
+     {
+      "arena": "agents",
+      "category": "mobileapps",
+      "elo": 1216,
+      "win_rate": 51.9,
+      "rank": 19
+     },
+     {
+      "arena": "agents",
+      "category": "pdf",
+      "elo": 1157,
+      "win_rate": 45.8,
+      "rank": 31
+     },
+     {
+      "arena": "agents",
+      "category": "spreadsheet",
+      "elo": 1229,
+      "win_rate": 42,
+      "rank": 17
+     },
+     {
+      "arena": "agents",
+      "category": "webapps",
+      "elo": 1258,
+      "win_rate": 55.7,
+      "rank": 14
+     },
+     {
+      "arena": "models",
+      "category": "3d",
+      "elo": 1418,
+      "win_rate": 60.7,
+      "rank": 5
+     },
+     {
+      "arena": "models",
+      "category": "asciiart",
+      "elo": 1328,
+      "win_rate": 62.8,
+      "rank": 6
+     },
+     {
+      "arena": "models",
+      "category": "codecategories",
+      "elo": 1412,
+      "win_rate": 56.3,
+      "rank": 7
+     },
+     {
+      "arena": "models",
+      "category": "dataviz",
+      "elo": 1270,
+      "win_rate": 51.9,
+      "rank": 27
+     },
+     {
+      "arena": "models",
+      "category": "gamedev",
+      "elo": 1387,
+      "win_rate": 58.8,
+      "rank": 7
+     },
+     {
+      "arena": "models",
+      "category": "svg",
+      "elo": 1411,
+      "win_rate": 61.3,
+      "rank": 2
+     },
+     {
+      "arena": "models",
+      "category": "uicomponent",
+      "elo": 1336,
+      "win_rate": 55.9,
+      "rank": 9
+     },
+     {
+      "arena": "models",
+      "category": "website",
+      "elo": 1363,
+      "win_rate": 53.2,
+      "rank": 11
+     }
+    ],
+    "artificial_analysis": {
+     "intelligence_index": 55,
+     "coding_index": null,
+     "agentic_index": null,
+     "finance_and_accounting_index": 56,
+     "strategy_and_ops_index": 58,
+     "legal_index": 54,
+     "healthcare_and_medical_index": 52,
+     "engineering_index": 59,
+     "economics_index": 56,
+     "cyber_index": null,
+     "openness_index": null,
+     "multilingual_index": null,
+     "decision_index": null
+    }
+   },
+   "reasoning": {
+    "mandatory": true,
+    "default_enabled": true,
+    "supported_efforts": [
+     "max",
+     "xhigh",
+     "high",
+     "medium",
+     "low"
+    ],
+    "default_effort": "medium"
+   }
+  },
+  {
+   "id": "respan/span-01",
+   "canonical_slug": "respan/span-01-20260925",
+   "hugging_face_id": null,
+   "is_open_weight": false,
+   "name": "Respan: Span-01",
+   "created": 1790387550,
+   "description": "Span-01 is a behavior scoring model from Respan. It reads a conversation span and returns, for each plain-language behavior you define, the probability that the behavior is present. It is...",
+   "context_length": 0,
+   "architecture": {
+    "modality": "text->decisions",
+    "input_modalities": [
+     "text"
+    ],
+    "output_modalities": [
+     "decisions"
+    ],
+    "tokenizer": "Other",
+    "instruct_type": null
+   },
+   "pricing": {
+    "prompt": "0.00000002",
+    "completion": "0"
+   },
+   "top_provider": {
+    "context_length": 0,
+    "max_completion_tokens": 0,
+    "is_moderated": false
+   },
+   "per_request_limits": null,
+   "supported_parameters": [],
+   "default_parameters": {},
+   "supported_voices": null,
+   "knowledge_cutoff": null,
+   "expiration_date": null,
+   "links": {
+    "details": "/api/v1/models/respan/span-01-20260925/endpoints"
+   },
+   "endpoints": [
+    "/api/alpha/decisions"
+   ]
+  },
+  {
+   "id": "anthropic/claude-opus-5.5",
+   "canonical_slug": "anthropic/claude-opus-5.5-20260921",
+   "hugging_face_id": null,
+   "is_open_weight": false,
+   "name": "Anthropic: Claude Opus 5.5",
+   "created": 1790094732,
+   "description": "Claude Opus 5.5 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding Claude Opus 5. It is particularly strong at multi-step changes in large codebases, code...",
+   "context_length": 1000000,
+   "architecture": {
+    "modality": "text+image+file->text",
+    "input_modalities": [
+     "text",
+     "image",
+     "file"
+    ],
+    "output_modalities": [
+     "text"
+    ],
+    "tokenizer": "Claude",
+    "instruct_type": null
+   },
+   "pricing": {
+    "prompt": "0.000004",
+    "completion": "0.00002",
+    "web_search": "0.01",
+    "input_cache_read": "0.0000002",
+    "input_cache_write": "0.000005",
+    "input_cache_write_1h": "0.000008"
+   },
+   "top_provider": {
+    "context_length": 1000000,
+    "max_completion_tokens": 128000,
+    "is_moderated": true
+   },
+   "per_request_limits": null,
+   "supported_parameters": [
+    "include_reasoning",
+    "max_completion_tokens",
+    "max_tokens",
+    "reasoning",
+    "reasoning_effort",
+    "response_format",
+    "stop",
+    "structured_outputs",
+    "tool_choice",
+    "tools",
+    "verbosity"
+   ],
+   "default_parameters": {},
+   "supported_voices": null,
+   "knowledge_cutoff": null,
+   "expiration_date": null,
+   "links": {
+    "details": "/api/v1/models/anthropic/claude-opus-5.5-20260921/endpoints"
+   },
+   "endpoints": [
+    "/api/v1/chat/completions",
+    "/api/v1/completions",
+    "/api/v1/messages",
+    "/api/v1/responses"
+   ],
+   "benchmarks": {
+    "design_arena": [
+     {
+      "arena": "agents",
+      "category": "androidnative",
+      "elo": 1390,
+      "win_rate": 74.5,
+      "rank": 1
+     },
+     {
+      "arena": "agents",
+      "category": "blender3d",
+      "elo": 1219,
+      "win_rate": 56.9,
+      "rank": 4
+     },
+     {
+      "arena": "agents",
+      "category": "codetovideo",
+      "elo": 1337,
+      "win_rate": 73.3,
+      "rank": 3
+     },
+     {
+      "arena": "agents",
+      "category": "fullstack",
+      "elo": 1444,
+      "win_rate": 68.6,
+      "rank": 2
+     },
+     {
+      "arena": "agents",
+      "category": "mobileapps",
+      "elo": 1290,
+      "win_rate": 61.9,
+      "rank": 4
+     },
+     {
+      "arena": "agents",
+      "category": "pdf",
+      "elo": 1304,
+      "win_rate": 65.9,
+      "rank": 2
+     },
+     {
+      "arena": "agents",
+      "category": "spreadsheet",
+      "elo": 1310,
+      "win_rate": 53.2,
+      "rank": 7
+     },
+     {
+      "arena": "agents",
+      "category": "webapps",
+      "elo": 1304,
+      "win_rate": 62.6,
+      "rank": 3
+     },
+     {
+      "arena": "models",
+      "category": "3d",
+      "elo": 1445,
+      "win_rate": 65.3,
+      "rank": 4
+     },
+     {
+      "arena": "models",
+      "category": "asciiart",
+      "elo": 1324,
+      "win_rate": 62.2,
+      "rank": 8
+     },
+     {
+      "arena": "models",
+      "category": "codecategories",
+      "elo": 1439,
+      "win_rate": 60.8,
+      "rank": 3
+     },
+     {
+      "arena": "models",
+      "category": "dataviz",
+      "elo": 1377,
+      "win_rate": 63.4,
+      "rank": 1
+     },
+     {
+      "arena": "models",
+      "category": "gamedev",
+      "elo": 1434,
+      "win_rate": 66.6,
+      "rank": 2
+     },
+     {
+      "arena": "models",
+      "category": "svg",
+      "elo": 1367,
+      "win_rate": 54.1,
+      "rank": 4
+     },
+     {
+      "arena": "models",
+      "category": "uicomponent",
+      "elo": 1358,
+      "win_rate": 62.1,
+      "rank": 4
+     },
+     {
+      "arena": "models",
+      "category": "website",
+      "elo": 1381,
+      "win_rate": 55.9,
+      "rank": 8
+     }
+    ],
+    "artificial_analysis": {
+     "intelligence_index": 59,
+     "coding_index": null,
+     "agentic_index": null,
+     "finance_and_accounting_index": 59,
+     "strategy_and_ops_index": 61,
+     "legal_index": 58,
+     "healthcare_and_medical_index": 58,
+     "engineering_index": 65,
+     "economics_index": 60,
+     "cyber_index": 29,
+     "openness_index": null,
+     "multilingual_index": null,
+     "decision_index": null
+    }
+   },
+   "reasoning": {
+    "mandatory": true,
+    "supported_efforts": [
+     "max",
+     "xhigh",
+     "high",
+     "medium",
+     "low"
+    ],
+    "default_effort": "high"
+   }
+  },
+  {
+   "id": "anthropic/claude-opus-5.5:batch",
+   "canonical_slug": "anthropic/claude-opus-5.5-20260921",
+   "hugging_face_id": null,
+   "is_open_weight": false,
+   "name": "Anthropic: Claude Opus 5.5 (batch)",
+   "created": 1790094732,
+   "description": "Claude Opus 5.5 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding Claude Opus 5. It is particularly strong at multi-step changes in large codebases, code...",
+   "context_length": 1000000,
+   "architecture": {
+    "modality": "text+image+file->text",
+    "input_modalities": [
+     "text",
+     "image",
+     "file"
+    ],
+    "output_modalities": [
+     "text"
+    ],
+    "tokenizer": "Claude",
+    "instruct_type": null
+   },
+   "pricing": {
+    "prompt": "0.000002",
+    "completion": "0.00001",
+    "web_search": "0.01",
+    "input_cache_read": "0.0000001",
+    "input_cache_write": "0.0000025",
+    "input_cache_write_1h": "0.000004"
+   },
+   "top_provider": {
+    "context_length": 1000000,
+    "max_completion_tokens": 128000,
+    "is_moderated": true
+   },
+   "per_request_limits": null,
+   "supported_parameters": [
+    "include_reasoning",
+    "max_tokens",
+    "reasoning",
+    "reasoning_effort",
+    "response_format",
+    "stop",
+    "structured_outputs",
+    "tool_choice",
+    "tools",
+    "verbosity"
+   ],
+   "default_parameters": {},
+   "supported_voices": null,
+   "knowledge_cutoff": null,
+   "expiration_date": null,
+   "links": {
+    "details": "/api/v1/models/anthropic/claude-opus-5.5-20260921/endpoints"
+   },
+   "endpoints": [
+    "/api/v1/batches"
+   ],
+   "benchmarks": {
+    "design_arena": [
+     {
+      "arena": "agents",
+      "category": "androidnative",
+      "elo": 1390,
+      "win_rate": 74.5,
+      "rank": 1
+     },
+     {
+      "arena": "agents",
+      "category": "blender3d",
+      "elo": 1219,
+      "win_rate": 56.9,
+      "rank": 4
+     },
+     {
+      "arena": "agents",
+      "category": "codetovideo",
+      "elo": 1337,
+      "win_rate": 73.3,
+      "rank": 3
+     },
+     {
+      "arena": "agents",
+      "category": "fullstack",
+      "elo": 1444,
+      "win_rate": 68.6,
+      "rank": 2
+     },
+     {
+      "arena": "agents",
+      "category": "mobileapps",
+      "elo": 1290,
+      "win_rate": 61.9,
+      "rank": 4
+     },
+     {
+      "arena": "agents",
+      "category": "pdf",
+      "elo": 1304,
+      "win_rate": 65.9,
+      "rank": 2
+     },
+     {
+      "arena": "agents",
+      "category": "spreadsheet",
+      "elo": 1310,
+      "win_rate": 53.2,
+      "rank": 7
+     },
+     {
+      "arena": "agents",
+      "category": "webapps",
+      "elo": 1304,
+      "win_rate": 62.6,
+      "rank": 3
+     },
+     {
+      "arena": "models",
+      "category": "3d",
+      "elo": 1445,
+      "win_rate": 65.3,
+      "rank": 4
+     },
+     {
+      "arena": "models",
+      "category": "asciiart",
+      "elo": 1324,
+      "win_rate": 62.2,
+      "rank": 8
+     },
+     {
+      "arena": "models",
+      "category": "codecategories",
+      "elo": 1439,
+      "win_rate": 60.8,
+      "rank": 3
+     },
+     {
+      "arena": "models",
+      "category": "dataviz",
+      "elo": 1377,
+      "win_rate": 63.4,
+      "rank": 1
+     },
+     {
+      "arena": "models",
+      "category": "gamedev",
+      "elo": 1434,
+      "win_rate": 66.6,
+      "rank": 2
+     },
+     {
+      "arena": "models",
+      "category": "svg",
+      "elo": 1367,
+      "win_rate": 54.1,
+      "rank": 4
+     },
+     {
+      "arena": "models",
+      "category": "uicomponent",
+      "elo": 1358,
+      "win_rate": 62.1,
+      "rank": 4
+     },
+     {
+      "arena": "models",
+      "category": "website",
+      "elo": 1381,
+      "win_rate": 55.9,
+      "rank": 8
+     }
+    ],
+    "artificial_analysis": {
+     "intelligence_index": 59,
+     "coding_index": null,
+     "agentic_index": null,
+     "finance_and_accounting_index": 59,
+     "strategy_and_ops_index": 61,
+     "legal_index": 58,
+     "healthcare_and_medical_index": 58,
+     "engineering_index": 65,
+     "economics_index": 60,
+     "cyber_index": 29,
+     "openness_index": null,
+     "multilingual_index": null,
+     "decision_index": null
+    }
+   },
+   "reasoning": {
+    "mandatory": true,
+    "supported_efforts": [
+     "max",
+     "xhigh",
+     "high",
+     "medium",
+     "low"
+    ],
+    "default_effort": "high"
+   }
+  },
+  {
+   "id": "~typesafe/jev-latest",
+   "canonical_slug": "~typesafe/jev-latest",
+   "alias_target": {
+    "slug": "typesafe/jev-1.14",
+    "name": "TypeSafe: Jev 1.14"
+   },
+   "hugging_face_id": null,
+   "is_open_weight": false,
+   "name": "TypeSafe: Jev Latest",
+   "created": 1789689685,
+   "description": "This model always redirects to the latest model in the Jev family.",
+   "context_length": 262144,
+   "architecture": {
+    "modality": "text+image->decisions",
+    "input_modalities": [
+     "text",
+     "image"
+    ],
+    "output_modalities": [
+     "decisions"
+    ],
+    "tokenizer": "Router",
+    "instruct_type": null
+   },
+   "pricing": {
+    "prompt": "0.000000042",
+    "completion": "0"
+   },
+   "top_provider": {
+    "context_length": 262144,
+    "max_completion_tokens": 235929,
+    "is_moderated": false
+   },
+   "per_request_limits": null,
+   "supported_parameters": [],
+   "default_parameters": {},
+   "supported_voices": null,
+   "knowledge_cutoff": null,
+   "expiration_date": null,
+   "links": {
+    "details": "/api/v1/models/~typesafe/jev-latest/endpoints"
+   },
+   "endpoints": [
+    "/api/alpha/decisions"
+   ]
+  },
+  {
+   "id": "typesafe/jev-1.13",
+   "canonical_slug": "typesafe/jev-1.13-20260917",
+   "hugging_face_id": null,
+   "is_open_weight": false,
+   "name": "TypeSafe: Jev 1.13",
+   "created": 1789689684,
+   "description": "Jev is a structured decision model from TypeSafe, and the first of its System One models. System One models make fast, structured decisions for software, returning a typed choice rather...",
+   "context_length": 262144,
+   "architecture": {
+    "modality": "text+image->decisions",
+    "input_modalities": [
+     "text",
+     "image"
+    ],
+    "output_modalities": [
+     "decisions"
+    ],
+    "tokenizer": "Other",
+    "instruct_type": null
+   },
+   "pricing": {
+    "prompt": "0.000000042",
+    "completion": "0"
+   },
+   "top_provider": {
+    "context_length": 262144,
+    "max_completion_tokens": 235929,
+    "is_moderated": false
+   },
+   "per_request_limits": null,
+   "supported_parameters": [],
+   "default_parameters": {},
+   "supported_voices": null,
+   "knowledge_cutoff": null,
+   "expiration_date": null,
+   "links": {
+    "details": "/api/v1/models/typesafe/jev-1.13-20260917/endpoints"
+   },
+   "endpoints": [
+    "/api/alpha/decisions"
+   ]
+  },
+  {
+   "id": "typesafe/jev-router",
+   "canonical_slug": "typesafe/jev-router",
+   "hugging_face_id": null,
+   "is_open_weight": false,
+   "name": "TypeSafe: Jev Router",
+   "created": 1790363560,
+   "description": "Jev Router picks the best model and reasoning effort for each request, balancing quality, speed, and cost. It runs on [Jev](https://openrouter.ai/~typesafe/jev-latest), TypeSafe's first System One model, and adapts as your...",
+   "context_length": 1000000,
+   "architecture": {
+    "modality": "text+image+file+audio+video->text",
+    "input_modalities": [
+     "audio",
+     "file",
+     "image",
+     "text",
+     "video"
+    ],
+    "output_modalities": [
+     "text"
+    ],
+    "tokenizer": "Router",
+    "instruct_type": null
+   },
+   "pricing": {
+    "prompt": "-1",
+    "completion": "-1"
+   },
+   "top_provider": {
+    "context_length": null,
+    "max_completion_tokens": 128000,
+    "is_moderated": false
+   },
+   "per_request_limits": null,
+   "supported_parameters": [
+    "frequency_penalty",
+    "include_reasoning",
+    "logit_bias",
+    "logprobs",
+    "max_completion_tokens",
+    "max_tokens",
+    "min_p",
+    "parallel_tool_calls",
+    "presence_penalty",
+    "reasoning",
+    "reasoning_effort",
+    "repetition_penalty",
+    "response_format",
+    "seed",
+    "stop",
+    "strict_tool_schemas",
+    "structured_outputs",
+    "temperature",
+    "tool_choice",
+    "tools",
+    "top_k",
+    "top_logprobs",
+    "top_p",
+    "verbosity"
+   ],
+   "default_parameters": {},
+   "supported_voices": null,
+   "knowledge_cutoff": null,
+   "expiration_date": null,
+   "links": {
+    "details": "/api/v1/models/typesafe/jev-router/endpoints"
+   },
+   "endpoints": [
+    "/api/v1/chat/completions",
+    "/api/v1/completions",
+    "/api/v1/messages",
+    "/api/v1/responses"
+   ]
+  }
+ ]
+}

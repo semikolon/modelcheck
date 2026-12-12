@@ -1,0 +1,855 @@
+{
+ "_about": "Facts no catalogue publishes, read by hand. 'read' is the day the source was opened; 'quote' is the sentence that carries the fact, checked by `modelcheck --check-facts`. A source without a quote does not allow automated reading and is checked in a browser.",
+ "models": [
+  {
+   "id": "subq-snap-1.3",
+   "name": "SubQ Snap 1.3",
+   "vendor": "Subquadratic",
+   "also": [
+    "subq-snap-latest"
+   ],
+   "retired": [
+    "subq-snap-1.2",
+    "subq-snap-1.1",
+    "subq-snap-preview"
+   ],
+   "kind": "decision",
+   "context": 384000,
+   "input": [
+    "text",
+    "image"
+   ],
+   "price_in": 0.04,
+   "price_out": 0,
+   "price_note": "images $0.08 per M tokens",
+   "endpoint": "POST https://api.subq.ai/v1/systemone",
+   "released": "2026-12-07",
+   "source": {
+    "url": "https://docs.subq.ai/markdown/using-the-api/release-notes.md",
+    "read": "2026-12-12",
+    "quote": "Text input stays at $0.04 per 1M tokens, and output is free."
+   },
+   "promo": {
+    "text": "free",
+    "until": "2026-12-13"
+   }
+  },
+  {
+   "id": "fastino/GLiDE",
+   "name": "GLiDE v1.2",
+   "vendor": "Fastino",
+   "kind": "decision",
+   "context": 65536,
+   "input": [
+    "text",
+    "image"
+   ],
+   "price_in": 0.04,
+   "price_out": 0,
+   "endpoint": "POST https://api.fastino.ai/v1/systemone",
+   "source": {
+    "url": "https://docs.fastino.ai/pricing.md",
+    "read": "2026-12-12",
+    "quote": "| GLiDE | $0.04 | $0 |"
+   }
+  },
+  {
+   "id": "mercury-decide",
+   "name": "Mercury Decide",
+   "vendor": "Inception",
+   "kind": "decision",
+   "input": [
+    "text",
+    "image"
+   ],
+   "price_in": 0.02,
+   "price_out": 0,
+   "price_note": "half price for now; the regular price is $0.04",
+   "endpoint": "POST https://api.inceptionlabs.ai/v1/decisions",
+   "source": {
+    "url": "https://docs.inceptionlabs.ai/capabilities/decisions.md",
+    "read": "2026-12-12",
+    "quote": "$0.02 per million input tokens (50% off the regular $0.04 price)"
+   }
+  },
+  {
+   "id": "celeris-1.1-decision",
+   "name": "Celeris-1.1 Decision",
+   "vendor": "Celeris",
+   "kind": "decision",
+   "context": 131072,
+   "input": [
+    "text",
+    "image"
+   ],
+   "price_in": 0.004,
+   "price_out": 0,
+   "endpoint": "POST /v1/systemone or /v1/decisions on Celeris's own API",
+   "source": {
+    "url": "https://docs.celeris.ai/pricing.md",
+    "read": "2026-12-12",
+    "quote": "US$0.004 per million | US$0.004 per million | Free"
+   }
+  },
+  {
+   "id": "drex-max-v2",
+   "name": "Drex Max v2",
+   "vendor": "Nace.AI",
+   "kind": "decision",
+   "context": 262144,
+   "input": [
+    "text",
+    "image"
+   ],
+   "price_in": 0.04,
+   "price_out": 0,
+   "endpoint": "POST https://console.nace.ai/v1/systemone",
+   "released": "2026-12-11",
+   "source": {
+    "url": "https://www.nace.ai/blog/drex-max-v2.md",
+    "read": "2026-12-12",
+    "quote": "its price of $0.04 per million input tokens"
+   }
+  },
+  {
+   "id": "drex-max-v1.2",
+   "name": "Drex Max v1.2",
+   "vendor": "Nace.AI",
+   "also": [
+    "drex-latest"
+   ],
+   "retired": [
+    "drex-max-v1.1",
+    "drex-max-finance"
+   ],
+   "kind": "decision",
+   "context": 262144,
+   "input": [
+    "text",
+    "image"
+   ],
+   "price_in": 0.04,
+   "price_out": 0,
+   "endpoint": "POST https://console.nace.ai/v1/systemone",
+   "released": "2026-11-25",
+   "source": {
+    "url": "https://www.nace.ai/drex.md",
+    "read": "2026-12-12",
+    "quote": "Price: $0.04 per million input tokens. Output is not billed."
+   }
+  },
+  {
+   "id": "d1.2-ultra",
+   "name": "Liquid d1.2-ultra",
+   "vendor": "Liquid AI",
+   "kind": "decision",
+   "context": 65536,
+   "input": [
+    "text",
+    "image",
+    "audio"
+   ],
+   "price_in": 0.042,
+   "price_out": 0,
+   "endpoint": "Liquid API, https://api.liquid.ai/decisions",
+   "source": {
+    "url": "https://docs.liquid.ai/lfm/models/d1.md",
+    "read": "2026-12-12",
+    "quote": "| d1.2-ultra | Text, images, audio | $0.042 | 65,536 tokens |"
+   }
+  },
+  {
+   "id": "d1.3",
+   "name": "Liquid d1.3",
+   "vendor": "Liquid AI",
+   "kind": "decision",
+   "context": 65536,
+   "input": [
+    "text",
+    "image",
+    "audio"
+   ],
+   "price_in": 0.02,
+   "price_out": 0,
+   "endpoint": "Liquid API, https://api.liquid.ai/decisions",
+   "source": {
+    "url": "https://docs.liquid.ai/lfm/models/d1.md",
+    "read": "2026-12-12",
+    "quote": "| d1.3 | Text, images, audio | $0.02 | 65,536 tokens |"
+   }
+  },
+  {
+   "id": "solon-1.0",
+   "name": "Solon 1.0",
+   "vendor": "Sciforium",
+   "kind": "decision",
+   "context": 256000,
+   "input": [
+    "text"
+   ],
+   "price_in": 0.021,
+   "price_out": 0,
+   "price_note": "the vendor's docs do not list this model; figures from Artificial Analysis",
+   "source": {
+    "url": "https://artificialanalysis.ai/decision-models/solon-1-0",
+    "read": "2026-12-12"
+   }
+  },
+  {
+   "id": "jev-1.14",
+   "name": "Jev 1.14",
+   "vendor": "TypeSafe",
+   "also": [
+    "jev-latest"
+   ],
+   "kind": "decision",
+   "endpoint": "POST https://api.typesafe.ai/v1/systemone",
+   "released": "2026-10-14",
+   "source": {
+    "url": "https://docs.typesafe.ai/models.md",
+    "read": "2026-12-12",
+    "quote": "Jev 1.14 is the newest Jev release"
+   }
+  },
+  {
+   "id": "jev-1.13",
+   "name": "Jev 1.13",
+   "vendor": "TypeSafe",
+   "kind": "decision",
+   "endpoint": "POST https://api.typesafe.ai/v1/systemone",
+   "source": {
+    "url": "https://docs.typesafe.ai/models.md",
+    "read": "2026-12-12",
+    "quote": "| Model ID | jev-1.14.0 | jev-1.13.0 |"
+   }
+  },
+  {
+   "id": "subq-savant-1.4",
+   "name": "SubQ Savant 1.4",
+   "vendor": "Subquadratic",
+   "also": [
+    "subq-savant-latest"
+   ],
+   "retired": [
+    "subq-preview"
+   ],
+   "kind": "llm",
+   "endpoint": "POST https://api.subq.ai/v1/chat/completions or /v1/responses",
+   "source": {
+    "url": "https://docs.subq.ai/markdown/using-the-api/release-notes.md",
+    "read": "2026-12-12",
+    "quote": "Input costs $0.10 per 1M tokens, cached input $0.01, and output $0.50."
+   },
+   "promo": {
+    "text": "free",
+    "until": "2026-12-13"
+   }
+  },
+  {
+   "id": "bison-1",
+   "name": "Bison 31B",
+   "vendor": "Base Labs",
+   "kind": "decision",
+   "source": {
+    "url": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index",
+    "read": "2026-12-12"
+   }
+  },
+  {
+   "id": "mammoth-1",
+   "name": "Mammoth 27B",
+   "vendor": "Base Labs",
+   "kind": "decision",
+   "source": {
+    "url": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index",
+    "read": "2026-12-12"
+   }
+  },
+  {
+   "id": "elephant-1",
+   "name": "Elephant 9B",
+   "vendor": "Base Labs",
+   "kind": "decision",
+   "source": {
+    "url": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index",
+    "read": "2026-12-12"
+   }
+  },
+  {
+   "id": "drex-v2.0",
+   "name": "Drex 2.0",
+   "vendor": "Nace.AI",
+   "kind": "decision",
+   "source": {
+    "url": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index",
+    "read": "2026-12-12"
+   }
+  },
+  {
+   "id": "d1.2",
+   "name": "d1.2",
+   "vendor": "Liquid AI",
+   "retired": [
+    "d1",
+    "d1.1"
+   ],
+   "kind": "decision",
+   "source": {
+    "url": "https://docs.liquid.ai/lfm/models/d1.md",
+    "read": "2026-12-12",
+    "quote": "d1, d1.1, and d1-ultra are"
+   }
+  }
+ ],
+ "facts": [
+  {
+   "models": [
+    "jev-1.14",
+    "jev-1.13"
+   ],
+   "kind": "limit",
+   "text": "64k tokens a request and 32k a question by default; 262k only with a special header, slower and maybe less accurate",
+   "source": {
+    "url": "https://docs.typesafe.ai/models.md",
+    "read": "2026-12-12",
+    "quote": "64k per-request / 32k per-question"
+   }
+  },
+  {
+   "models": [
+    "jev-1.14",
+    "jev-1.13"
+   ],
+   "kind": "limit",
+   "text": "Doesn't count reliably; keep arithmetic in code",
+   "source": {
+    "url": "https://docs.typesafe.ai/model-jaggedness.md",
+    "read": "2026-12-12",
+    "quote": "Jev does not count reliably."
+   }
+  },
+  {
+   "models": [
+    "jev-1.14",
+    "jev-1.13"
+   ],
+   "kind": "limit",
+   "text": "Unreliable at which of two dates comes first or how far apart they are",
+   "source": {
+    "url": "https://docs.typesafe.ai/model-jaggedness.md",
+    "read": "2026-12-12",
+    "quote": "Jev reads dates as text, not as ordered quantities."
+   }
+  },
+  {
+   "models": [
+    "jev-1.14",
+    "jev-1.13"
+   ],
+   "kind": "limit",
+   "text": "Loses accuracy on double negatives and questions that need several steps of reasoning",
+   "source": {
+    "url": "https://docs.typesafe.ai/model-jaggedness.md",
+    "read": "2026-12-12",
+    "quote": "multiple hops of reasoning costs accuracy"
+   }
+  },
+  {
+   "models": [
+    "jev-1.14",
+    "jev-1.13"
+   ],
+   "kind": "limit",
+   "text": "Loses accuracy as unrelated detail is added to the input",
+   "source": {
+    "url": "https://docs.typesafe.ai/model-jaggedness.md",
+    "read": "2026-12-12",
+    "quote": "Accuracy falls as the state grows with content unrelated to the decision."
+   }
+  },
+  {
+   "models": [
+    "jev-1.14",
+    "jev-1.13"
+   ],
+   "kind": "limit",
+   "text": "Leans toward the first option in a choice",
+   "source": {
+    "url": "https://docs.typesafe.ai/model-jaggedness.md",
+    "read": "2026-12-12",
+    "quote": "Jev leans toward the option that comes first"
+   }
+  },
+  {
+   "models": [
+    "jev-1.14",
+    "jev-1.13"
+   ],
+   "kind": "limit",
+   "text": "Text in the input that argues for an answer can move it",
+   "source": {
+    "url": "https://docs.typesafe.ai/model-jaggedness.md",
+    "read": "2026-12-12",
+    "quote": "State is data, and Jev does not treat it as hostile by default."
+   }
+  },
+  {
+   "models": [
+    "jev-1.14",
+    "jev-1.13"
+   ],
+   "kind": "limit",
+   "text": "Reads the question literally, not as it was meant",
+   "source": {
+    "url": "https://docs.typesafe.ai/model-jaggedness.md",
+    "read": "2026-12-12",
+    "quote": "Jev answers the question you wrote, not the one you meant."
+   }
+  },
+  {
+   "models": [
+    "subq-snap-1.3"
+   ],
+   "kind": "benchmark",
+   "name": "Decision Index v2.1",
+   "score": "77",
+   "by": "Artificial Analysis",
+   "source": {
+    "url": "https://artificialanalysis.ai/articles/snap-1-3-scores-77-on-the-decision-index-v2-1",
+    "read": "2026-12-12"
+   },
+   "note": "first of 29 decision models"
+  },
+  {
+   "models": [
+    "subq-snap-1.3"
+   ],
+   "kind": "limit",
+   "text": "Skips hard questions: it answers 22% of the multiple-choice questions in Humanity's Last Exam, and gets 2% right",
+   "source": {
+    "url": "https://artificialanalysis.ai/articles/snap-1-3-scores-77-on-the-decision-index-v2-1",
+    "read": "2026-12-12"
+   }
+  },
+  {
+   "models": [
+    "subq-snap-1.3"
+   ],
+   "kind": "limit",
+   "text": "At most 16 images, 256 questions and 2,500 options per choice in one request",
+   "source": {
+    "url": "https://docs.subq.ai/markdown/using-the-api/release-notes.md",
+    "read": "2026-12-12",
+    "quote": "Send up to 16 images, 256 questions, and 2,500 options per choice question"
+   }
+  },
+  {
+   "models": [
+    "subq-snap-1.3"
+   ],
+   "kind": "limit",
+   "text": "Takes no files: a PDF's or Word file's text has to be extracted first",
+   "source": {
+    "url": "https://docs.subq.ai/markdown/using-the-api/documents-and-images.md",
+    "read": "2026-12-12",
+    "quote": "SubQ Snap takes text and images, not files."
+   }
+  },
+  {
+   "models": [
+    "subq-snap-1.3",
+    "subq-savant-1.4"
+   ],
+   "kind": "limit",
+   "text": "SubQ keeps what you send for up to 60 days unless zero retention is switched on",
+   "source": {
+    "url": "https://docs.subq.ai/markdown/using-the-api/data-retention.md",
+    "read": "2026-12-12",
+    "quote": "are deleted within 60 days"
+   }
+  },
+  {
+   "models": [
+    "subq-savant-1.4"
+   ],
+   "kind": "limit",
+   "text": "Input and output share the 4M-token window",
+   "source": {
+    "url": "https://docs.subq.ai/markdown/using-the-api/faq.md",
+    "read": "2026-12-12",
+    "quote": "4M tokens, shared between input and output."
+   }
+  },
+  {
+   "models": [
+    "subq-savant-1.4"
+   ],
+   "kind": "limit",
+   "text": "Always reasons before it answers; low effort is the least",
+   "source": {
+    "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
+    "read": "2026-12-12",
+    "quote": "Savant always reasons before it answers"
+   }
+  },
+  {
+   "models": [
+    "d1.2-ultra"
+   ],
+   "kind": "benchmark",
+   "name": "Decision Index v2.1",
+   "score": "75",
+   "by": "Artificial Analysis",
+   "source": {
+    "url": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index",
+    "read": "2026-12-12"
+   }
+  },
+  {
+   "models": [
+    "solon-1.0"
+   ],
+   "kind": "benchmark",
+   "name": "Decision Index v2.1",
+   "score": "74",
+   "by": "Artificial Analysis",
+   "source": {
+    "url": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index",
+    "read": "2026-12-12"
+   }
+  },
+  {
+   "models": [
+    "glide"
+   ],
+   "kind": "benchmark",
+   "name": "Decision Index v2.1",
+   "score": "73",
+   "by": "Artificial Analysis",
+   "source": {
+    "url": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index",
+    "read": "2026-12-12"
+   }
+  },
+  {
+   "models": [
+    "bison-1"
+   ],
+   "kind": "benchmark",
+   "name": "Decision Index v2.1",
+   "score": "76",
+   "by": "Artificial Analysis",
+   "source": {
+    "url": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index",
+    "read": "2026-12-12"
+   }
+  },
+  {
+   "models": [
+    "mercury-decide"
+   ],
+   "kind": "benchmark",
+   "name": "Decision Index v2.1",
+   "score": "62",
+   "by": "Artificial Analysis",
+   "source": {
+    "url": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index",
+    "read": "2026-12-12"
+   }
+  },
+  {
+   "models": [
+    "celeris-1.1-decision"
+   ],
+   "kind": "benchmark",
+   "name": "Decision Index v2.1",
+   "score": "62",
+   "by": "Artificial Analysis",
+   "source": {
+    "url": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index",
+    "read": "2026-12-12"
+   }
+  },
+  {
+   "models": [
+    "drex-max-v1.2"
+   ],
+   "kind": "benchmark",
+   "name": "Decision Index v2.1",
+   "score": "73",
+   "by": "Artificial Analysis",
+   "source": {
+    "url": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index",
+    "read": "2026-12-12"
+   },
+   "note": "measured on v1.1, which v1.2 replaced"
+  },
+  {
+   "models": [
+    "glide"
+   ],
+   "kind": "limit",
+   "text": "At most 4 images, 255 options per choice, and 65,536 tokens for the input plus one question",
+   "source": {
+    "url": "https://docs.fastino.ai/concepts/glide-capabilities.md",
+    "read": "2026-12-12",
+    "quote": "must fit within 65,536 tokens"
+   }
+  },
+  {
+   "models": [
+    "mercury-decide"
+   ],
+   "kind": "limit",
+   "text": "No streaming or tool calling; at most 16 images, and no image links",
+   "source": {
+    "url": "https://docs.inceptionlabs.ai/capabilities/decisions.md",
+    "read": "2026-12-12",
+    "quote": "does not support /v1/chat/completions, streaming, or tool calling"
+   }
+  },
+  {
+   "models": [
+    "drex-max-v1.2"
+   ],
+   "kind": "limit",
+   "text": "Reads only a selected part of a text longer than about 8,000 tokens",
+   "source": {
+    "url": "https://www.nace.ai/drex.md",
+    "read": "2026-12-12",
+    "quote": "a longer text state is read as a subset chosen for the questions"
+   }
+  },
+  {
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "kind": "limit",
+   "text": "At low effort with a long system prompt it sometimes stops early and hands the task back",
+   "source": {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5.md",
+    "read": "2026-12-12",
+    "quote": "it sometimes stops early and hands the task back to the user"
+   }
+  },
+  {
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "kind": "limit",
+   "text": "At low and medium effort it sometimes reports a code change as done without checking it",
+   "source": {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5.md",
+    "read": "2026-12-12",
+    "quote": "sometimes reports a code change as done without running a check"
+   }
+  },
+  {
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "kind": "limit",
+   "text": "With thinking off and JSON output it might skip a tool call it needs",
+   "source": {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5.md",
+    "read": "2026-12-12",
+    "quote": "might skip a tool call it needs"
+   }
+  },
+  {
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "kind": "limit",
+   "text": "At xhigh effort in long chats it sometimes returns no visible answer",
+   "source": {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5.md",
+    "read": "2026-12-12",
+    "quote": "ends the turn with no visible text"
+   }
+  },
+  {
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "kind": "limit",
+   "text": "At low and medium effort it sometimes checks in before a coding task is done",
+   "source": {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5.md",
+    "read": "2026-12-12",
+    "quote": "the model sometimes checks in before the work is done"
+   }
+  },
+  {
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "kind": "limit",
+   "text": "Often answers a JSON request without thinking first, and is then less accurate on tasks with several steps",
+   "source": {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5.md",
+    "read": "2026-12-12",
+    "quote": "it can be less accurate on these tasks"
+   }
+  },
+  {
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "kind": "limit",
+   "text": "Adds tests, docs and small files nobody asked for",
+   "source": {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5.md",
+    "read": "2026-12-12",
+    "quote": "The model tends to add tests, documentation, and small supporting files"
+   }
+  },
+  {
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "kind": "limit",
+   "text": "On long unattended tasks it can end its turn with a progress report before the work is done",
+   "source": {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5.md",
+    "read": "2026-12-12",
+    "quote": "some of those updates end the turn with text rather than a tool call"
+   }
+  },
+  {
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "kind": "limit",
+   "text": "Its safety filters can refuse biology, security and code-breaking questions, some harmless maths included",
+   "source": {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5.md",
+    "read": "2026-12-12",
+    "quote": "Some benign math research can get one too."
+   }
+  },
+  {
+   "models": [
+    "claude-fable-5-2"
+   ],
+   "kind": "limit",
+   "text": "On long tasks it sometimes stops before the work is done, more often at low and medium effort",
+   "source": {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2.md",
+    "read": "2026-12-12",
+    "quote": "sometimes ends a turn before the work is done"
+   }
+  },
+  {
+   "models": [
+    "claude-fable-5-2"
+   ],
+   "kind": "limit",
+   "text": "Can't be forced to use a tool",
+   "source": {
+    "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview.md",
+    "read": "2026-12-12",
+    "quote": "Forced tool use (tool_choice types any and tool) returns a 400 error"
+   }
+  },
+  {
+   "models": [
+    "claude-fable-5-2"
+   ],
+   "kind": "limit",
+   "text": "Needs 30-day data retention; no zero-retention use without Anthropic's approval",
+   "source": {
+    "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview.md",
+    "read": "2026-12-12",
+    "quote": "Claude Fable 5.2 requires 30-day data retention"
+   }
+  },
+  {
+   "models": [
+    "gpt-6-astra",
+    "gpt-6.1-sol",
+    "gpt-6.1-terra"
+   ],
+   "kind": "limit",
+   "text": "Tools work only through OpenAI's Responses API, not Chat Completions",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md",
+    "read": "2026-12-12",
+    "quote": "support Chat Completions, but tool calling requires Responses"
+   }
+  },
+  {
+   "models": [
+    "gpt-6-sol",
+    "gpt-6-luna"
+   ],
+   "kind": "limit",
+   "text": "In Chat Completions, tools work only with reasoning switched off",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md",
+    "read": "2026-12-12",
+    "quote": "support function calling in Chat Completions only with"
+   }
+  },
+  {
+   "models": [
+    "gpt-6-astra"
+   ],
+   "kind": "limit",
+   "text": "Can stop to ask a question where you expected it to carry on",
+   "source": {
+    "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md",
+    "read": "2026-12-12",
+    "quote": "This can cause it to stop when the user may expect it"
+   }
+  },
+  {
+   "models": [
+    "gemini-4-carbon"
+   ],
+   "kind": "limit",
+   "text": "Ignores temperature, top_p and top_k",
+   "source": {
+    "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md",
+    "read": "2026-12-12",
+    "quote": "If provided, they are ignored."
+   }
+  },
+  {
+   "models": [
+    "gemini-4-carbon"
+   ],
+   "kind": "limit",
+   "text": "An ordinary call stops at 64k output tokens; longer answers need background mode",
+   "source": {
+    "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md",
+    "read": "2026-12-12",
+    "quote": "Standard synchronous responses stop at 65,536 tokens."
+   }
+  },
+  {
+   "models": [
+    "gemini-4-carbon"
+   ],
+   "kind": "limit",
+   "text": "Can spend more of the output limit on thinking than earlier models, which cuts answers short",
+   "source": {
+    "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md",
+    "read": "2026-12-12",
+    "quote": "can spend more of the limit on thinking than earlier models"
+   }
+  },
+  {
+   "models": [
+    "gemini-4-carbon"
+   ],
+   "kind": "limit",
+   "text": "Not on the free tier; cached prompts can't be set up by hand",
+   "source": {
+    "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md",
+    "read": "2026-12-12",
+    "quote": "not available on the Free tier"
+   }
+  }
+ ]
+}
