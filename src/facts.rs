@@ -40,6 +40,7 @@ pub struct CuratedModel {
     pub retired: Vec<String>,
     pub kind: String,
     pub context: Option<u64>,
+    pub context_note: Option<String>,
     #[serde(default)]
     pub input: Vec<String>,
     pub price_in: Option<f64>,
@@ -211,7 +212,9 @@ pub async fn check(client: &reqwest::Client) -> i32 {
         println!("NO PAGE  {}\n         {}", it.label, it.source.url);
     }
     if !by_hand.is_empty() {
-        println!("Read these in a browser (the site does not allow automated reading):");
+        println!(
+            "Read these yourself (no automated reading allowed there, or nothing published to quote):"
+        );
         let now = today();
         for (url, its) in &by_hand {
             let age = its.iter().filter_map(|i| age_days(&i.source.read, now)).max();
@@ -236,13 +239,13 @@ mod tests {
             // Artificial Analysis forbids automated reading: never a quote to fetch.
             if it.source.url.contains("artificialanalysis.ai") {
                 assert!(it.source.quote.is_none(), "{}", it.label);
-            } else {
+            } else if !it.label.contains("publishes no") {
                 assert!(it.source.quote.is_some(), "{}", it.label);
             }
         }
         for x in &f.facts {
             match x.kind.as_str() {
-                "limit" => assert!(x.text.is_some()),
+                "limit" | "unknown" => assert!(x.text.is_some()),
                 "benchmark" => assert!(x.name.is_some() && x.score.is_some() && x.by.is_some()),
                 k => panic!("unknown kind {k}"),
             }

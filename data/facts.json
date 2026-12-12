@@ -1,5 +1,5 @@
 {
- "_about": "Facts no catalogue publishes, read by hand. 'read' is the day the source was opened; 'quote' is the sentence that carries the fact, checked by `modelcheck --check-facts`. A source without a quote does not allow automated reading and is checked in a browser.",
+ "_about": "Facts no catalogue publishes, read by hand. 'read' is the day the source was opened; 'quote' is the sentence that carries the fact, checked by `modelcheck --check-facts`. A source without a quote is read by hand: the site does not allow automated reading, or the fact is that nothing is published.",
  "models": [
   {
    "id": "subq-snap-1.3",
@@ -209,7 +209,8 @@
     "url": "https://docs.typesafe.ai/models.md",
     "read": "2026-12-12",
     "quote": "Jev 1.14 is the newest Jev release"
-   }
+   },
+   "context_note": "64k unless a special header is sent"
   },
   {
    "id": "jev-1.13",
@@ -221,7 +222,8 @@
     "url": "https://docs.typesafe.ai/models.md",
     "read": "2026-12-12",
     "quote": "| Model ID | jev-1.14.0 | jev-1.13.0 |"
-   }
+   },
+   "context_note": "64k unless a special header is sent"
   },
   {
    "id": "subq-savant-1.4",
@@ -308,7 +310,7 @@
     "jev-1.13"
    ],
    "kind": "limit",
-   "text": "64k tokens a request and 32k a question by default; 262k only with a special header, slower and maybe less accurate",
+   "text": "64k tokens a request and 32k a question by default; 262k with the long-context header, which is slower and, by TypeSafe's word, can be less accurate",
    "source": {
     "url": "https://docs.typesafe.ai/models.md",
     "read": "2026-12-12",
@@ -425,7 +427,7 @@
     "subq-snap-1.3"
    ],
    "kind": "limit",
-   "text": "Skips hard questions: it answers 22% of the multiple-choice questions in Humanity's Last Exam, and gets 2% of them all right",
+   "text": "Skips hard questions: answers 22% of Humanity's Last Exam's multiple-choice questions, 2% of them all right",
    "source": {
     "url": "https://artificialanalysis.ai/articles/snap-1-3-scores-77-on-the-decision-index-v2-1",
     "read": "2026-12-12"
@@ -448,7 +450,7 @@
     "subq-snap-1.3"
    ],
    "kind": "limit",
-   "text": "Takes no files: a PDF's or Word file's text has to be extracted first",
+   "text": "Takes no files, only text and images",
    "source": {
     "url": "https://docs.subq.ai/markdown/using-the-api/documents-and-images.md",
     "read": "2026-12-12",
@@ -461,7 +463,7 @@
     "subq-savant-1.4"
    ],
    "kind": "limit",
-   "text": "SubQ keeps what you send for up to 60 days unless zero retention is switched on",
+   "text": "Keeps what you send up to 60 days unless zero retention is on",
    "source": {
     "url": "https://docs.subq.ai/markdown/using-the-api/data-retention.md",
     "read": "2026-12-12",
@@ -849,6 +851,17 @@
     "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md",
     "read": "2026-12-12",
     "quote": "not available on the Free tier"
+   }
+  },
+  {
+   "models": [
+    "subq-snap-1.3"
+   ],
+   "kind": "unknown",
+   "text": "SubQ publishes no list of weak spots",
+   "source": {
+    "url": "https://docs.subq.ai/llms-full.txt",
+    "read": "2026-12-12"
    }
   }
  ]

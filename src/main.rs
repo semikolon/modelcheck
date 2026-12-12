@@ -16,8 +16,9 @@
 //!         modelcheck opus --json
 
 mod facts;
+mod view;
 
-use facts::{CuratedModel, Facts};
+use facts::{CuratedModel, Facts, Promo};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
@@ -53,13 +54,6 @@ impl Style {
     fn cyan(&self, s: &str) -> String {
         if self.on {
             format!("\x1b[36m{s}\x1b[0m")
-        } else {
-            s.to_string()
-        }
-    }
-    fn green(&self, s: &str) -> String {
-        if self.on {
-            format!("\x1b[32m{s}\x1b[0m")
         } else {
             s.to_string()
         }
@@ -120,6 +114,19 @@ fn provider_rank(provider: &str, m: &Value) -> usize {
 
 // Collapse a model id to a canonical identity for deduping:
 // strip provider prefix, drop region/mode/format suffixes, normalize "." → "-".
+// The id as its vendor writes it ("jev-1.14"), which is what a call needs;
+// the canonical form ("jev-1-14") where the raw one carries a reseller's additions.
+fn shown_id(raw: &str) -> String {
+    let bare = raw.rsplit('/').next().unwrap_or(raw);
+    let bare = bare.split(':').next().unwrap_or(bare);
+    let canonical = canonical_id(raw);
+    if bare.to_lowercase().replace('.', "-") == canonical {
+        bare.to_string()
+    } else {
+        canonical
+    }
+}
+
 fn canonical_id(raw: &str) -> String {
     let bare = raw.rsplit('/').next().unwrap_or(raw);
     // strip common bedrock/vertex region and reseller decorations
@@ -165,6 +172,7 @@ struct Benchmark {
     name: String,
     score: String,
     by: String, // who measured or published it
+    own: bool,  // the model's maker reporting on its own model
     detail: Option<String>,
     source: String,
     read: String,
@@ -193,6 +201,7 @@ struct ModelRow {
     on_openrouter: bool,
     // context / limits
     context: Option<u64>,
+    context_note: Option<String>,
     max_output: Option<u64>,
     // pricing (per-million USD) — preferred from models.dev, fallback OpenRouter
     price_in: Option<f64>,
@@ -202,7 +211,7 @@ struct ModelRow {
     price_source: String, // "models.dev" | "openrouter" | vendor page | ""
     price_varies: bool,   // a router: the price is that of the model it picks
     price_note: Option<String>,
-    promo: Option<String>, // "free until 2026-12-13", only while it runs
+    promo: Option<Promo>, // only while it runs
     // decision models return probabilities for given options, no text
     decision: bool,
     endpoints: Vec<String>,
@@ -212,6 +221,7 @@ struct ModelRow {
     vendor_page: Option<(String, String)>, // (url, read) when a curated entry exists
     benchmarks: Vec<Benchmark>,
     limits: Vec<Limit>,
+    unknown: Option<String>, // what was looked for and is not published
     // capabilities
     reasoning: Option<bool>,
     tool_call: Option<bool>,
@@ -428,7 +438,7 @@ async fn run(needle: String, json_mode: bool, all_mode: bool) -> i32 {
     }
 
     for row in &list {
-        print_row(row, &style);
+        println!("{}", view::render(row, today, &style));
     }
 
     if !source_errors.is_empty() {
@@ -441,7 +451,7 @@ async fn run(needle: String, json_mode: bool, all_mode: bool) -> i32 {
     if aa_key.is_none() {
         eprintln!(
             "{}",
-            style.dim("· stats (tok/s, TTFT) not shown — set AA_API_KEY for Artificial Analysis")
+            style.dim("· speed not shown; set AA_API_KEY for Artificial Analysis")
         );
     }
     0
@@ -553,7 +563,7 @@ fn merge_models_dev(
                 row.id = if all_mode {
                     model_id.clone()
                 } else {
-                    canonical_id(model_id)
+                    shown_id(model_id)
                 };
                 row.display_name = name.to_string();
                 row.md_provider = prov_key.clone();
@@ -648,7 +658,7 @@ fn models_dev_limits(m: &Value) -> Vec<Limit> {
         add("Temperature can't be set".into());
     }
     if let Some(k) = m.get("knowledge").and_then(|v| v.as_str()) {
-        add(format!("Knowledge ends {k}"));
+        add(format!("Knowledge ends {}", view::long_date(k)));
     }
     out
 }
@@ -688,7 +698,7 @@ fn merge_openrouter(
         {
             if !all_mode {
                 if let Some(row) = rows.get_mut(&canonical_id(target)) {
-                    push_new(&mut row.aliases, canonical_id(id));
+                    push_new(&mut row.aliases, shown_id(id));
                     continue;
                 }
             }
@@ -709,7 +719,7 @@ fn merge_openrouter(
             row.id = if all_mode {
                 id.to_string()
             } else {
-                canonical_id(id)
+                shown_id(id)
             };
         }
         if row.display_name.is_empty() {
@@ -853,6 +863,7 @@ fn openrouter_benchmarks(m: &Value) -> Vec<Benchmark> {
                 name: label.to_string(),
                 score: fmt_num(score),
                 by: "Artificial Analysis".into(),
+                own: false,
                 detail: None,
                 source: "OpenRouter".into(),
                 read: LIVE.into(),
@@ -866,19 +877,42 @@ fn fmt_num(v: f64) -> String {
     s.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
-// ---------- merge: results vendors publish (models.dev models.json) ----------
+// ---------- merge: published results (models.dev models.json) ----------
+// models.dev takes results from the maker's page, a rival's or a tester's, so
+// whose they are is read off the page's address.
+fn is_makers_page(maker: &str, url: &str) -> bool {
+    let h = host(url);
+    let org = url.split("huggingface.co/").nth(1).and_then(|p| p.split('/').next());
+    let known: &[&str] = match maker {
+        "xai" => &["x.ai"],
+        "zhipuai" => &["z.ai", "zai-org"],
+        "alibaba" => &["qwen.ai", "alibabacloud.com", "qwen"],
+        "moonshotai" => &["kimi.com", "moonshot.ai"],
+        "google" => &["blog.google", "deepmind.google", "google.com", "google.dev"],
+        "deepseek" => &["deepseek.com"],
+        _ => &[],
+    };
+    let at = |d: &str| h == d || h.ends_with(&format!(".{d}"));
+    known.iter().any(|d| at(d) || org.is_some_and(|o| o.eq_ignore_ascii_case(d)))
+        || org.is_some_and(|o| o.to_lowercase().starts_with(maker)) // "deepseek-ai", "XiaomiMiMo"
+        || h.split('.').any(|part| part == maker)
+}
+
 fn merge_vendor_benchmarks(root: &Value, rows: &mut BTreeMap<String, ModelRow>) {
     let Some(models) = root.as_object() else {
         return;
     };
-    let mut by_id: BTreeMap<String, &Value> = BTreeMap::new();
+    let mut by_id: BTreeMap<String, (&str, &Value)> = BTreeMap::new();
     for (id, m) in models {
         if let Some(b) = m.get("benchmarks") {
-            by_id.insert(canonical_id(id), b);
+            by_id.insert(canonical_id(id), (id.split('/').next().unwrap_or(""), b));
         }
     }
     for row in rows.values_mut() {
-        let Some(list) = by_id.get(&canonical_id(&row.id)).and_then(|b| b.as_array()) else {
+        let Some((maker, list)) = by_id
+            .get(&canonical_id(&row.id))
+            .and_then(|(maker, b)| Some((*maker, b.as_array()?)))
+        else {
             continue;
         };
         for b in list {
@@ -897,6 +931,7 @@ fn merge_vendor_benchmarks(root: &Value, rows: &mut BTreeMap<String, ModelRow>) 
                 name,
                 score: fmt_num(score),
                 by: host(&url),
+                own: is_makers_page(maker, &url),
                 detail: text("variant").map(String::from),
                 source: url,
                 read: text("date").unwrap_or("unknown").to_string(),
@@ -940,7 +975,7 @@ fn merge_curated_models(
             rows.insert(
                 id.clone(),
                 ModelRow {
-                    id: c.id.rsplit('/').next().unwrap_or(&c.id).to_lowercase(),
+                    id: c.id.clone(),
                     md_provider_rank: FIRST_PARTY.len(),
                     ..Default::default()
                 },
@@ -958,6 +993,7 @@ fn merge_curated_models(
             if row.context.is_none() {
                 row.context = c.context;
             }
+            row.context_note = c.context_note.clone();
             if row.modalities_in.is_empty() {
                 row.modalities_in = c.input.clone();
             }
@@ -976,7 +1012,7 @@ fn merge_curated_models(
                 .promo
                 .as_ref()
                 .filter(|p| facts::promo_active(p, today))
-                .map(|p| format!("{} until {}", p.text, p.until));
+                .cloned();
             if let Some(e) = &c.endpoint {
                 // the vendor's own endpoint goes before a gateway's
                 if !row.endpoints.contains(e) {
@@ -984,7 +1020,7 @@ fn merge_curated_models(
                 }
             }
             for a in &c.also {
-                push_new(&mut row.aliases, canonical_id(a));
+                push_new(&mut row.aliases, shown_id(a));
             }
             row.retired = c.retired.clone();
             row.vendor_page = Some((c.source.url.clone(), c.source.read.clone()));
@@ -1011,11 +1047,13 @@ fn attach_curated_facts(curated: &Facts, rows: &mut BTreeMap<String, ModelRow>) 
                         name: name.clone(),
                         score: score.clone(),
                         by: by.clone(),
+                        own: false,
                         detail: f.note.clone(),
                         source,
                         read,
                     })
                 }
+                ("unknown", Some(text), ..) => row.unknown = Some(text.clone()),
                 _ => {} // facts.rs pins every entry's shape in a test
             }
         }
@@ -1048,6 +1086,24 @@ async fn fetch_aa(client: &reqwest::Client, key: &str) -> Result<Value, String> 
 fn aa_speed(m: &Value, v3: &str, old: &str) -> Option<f64> {
     let at = |block: &str, k: &str| m.get(block).and_then(|b| b.get(k)).and_then(as_f64_or_str);
     at("performance_v3", v3).or_else(|| at("performance", old))
+}
+
+fn set_aa(row: &mut ModelRow, tps: Option<f64>, ttft: Option<f64>, intel: Option<f64>) {
+    row.tokens_per_sec = tps;
+    row.ttft = ttft;
+    row.intelligence = intel;
+    let name = "Intelligence Index";
+    if let (Some(i), false) = (intel, row.benchmarks.iter().any(|b| b.name == name)) {
+        row.benchmarks.push(Benchmark {
+            name: name.into(),
+            score: fmt_num(i),
+            by: "Artificial Analysis".into(),
+            own: false,
+            detail: None,
+            source: "Artificial Analysis".into(),
+            read: LIVE.into(),
+        });
+    }
 }
 
 fn merge_aa(root: &Value, needle: &str, rows: &mut BTreeMap<String, ModelRow>) {
@@ -1091,9 +1147,7 @@ fn merge_aa(root: &Value, needle: &str, rows: &mut BTreeMap<String, ModelRow>) {
                 || matches(name, &norm(&row.id))
                 || (!slug.is_empty() && matches(&row.id, &norm(slug)))
             {
-                row.tokens_per_sec = tps;
-                row.ttft = ttft;
-                row.intelligence = intel;
+                set_aa(row, tps, ttft, intel);
                 attached = true;
             }
         }
@@ -1111,9 +1165,7 @@ fn merge_aa(root: &Value, needle: &str, rows: &mut BTreeMap<String, ModelRow>) {
             if row.display_name.is_empty() {
                 row.display_name = name.to_string();
             }
-            row.tokens_per_sec = tps;
-            row.ttft = ttft;
-            row.intelligence = intel;
+            set_aa(row, tps, ttft, intel);
         }
     }
 }
@@ -1132,148 +1184,14 @@ fn fmt_price(p: Option<f64>) -> String {
 }
 fn fmt_ctx(c: Option<u64>) -> String {
     match c {
-        Some(v) if v >= 1_000_000 => format!("{}M", v / 1_000_000),
+        // 1,050,000 is 1.05M; 1,048,576 is the round binary million vendors call 1M
+        Some(v) if v >= 1_000_000 && v % 1_048_576 == 0 => format!("{}M", v / 1_048_576),
+        Some(v) if v >= 1_000_000 => format!("{}M", fmt_num(v as f64 / 1e6)),
         Some(v) if v >= 1_000 => format!("{}k", v / 1_000),
         Some(v) => v.to_string(),
         None => "n/a".to_string(),
     }
 }
-fn avail(b: bool, style: &Style) -> String {
-    if b {
-        style.green("✓")
-    } else {
-        style.dim("✗")
-    }
-}
-
-fn print_row(r: &ModelRow, style: &Style) {
-    let title = if r.display_name.is_empty() {
-        r.id.clone()
-    } else {
-        format!("{}  {}", r.id, style.dim(&format!("({})", r.display_name)))
-    };
-    println!("{}", style.bold(&style.cyan(&title)));
-
-    // a model only its vendor lists
-    if !r.on_models_dev && !r.on_openrouter {
-        if let Some((url, read)) = &r.vendor_page {
-            println!(
-                "  not on models.dev or OpenRouter; from {}, read {read}",
-                host(url)
-            );
-        }
-    }
-    // availability line
-    let mut avails = vec![
-        format!("models.dev {}", avail(r.on_models_dev, style)),
-        format!("openrouter {}", avail(r.on_openrouter, style)),
-    ];
-    if !r.md_provider.is_empty() {
-        let extra = if r.md_provider_count > 1 {
-            format!(" +{} more", r.md_provider_count - 1)
-        } else {
-            String::new()
-        };
-        avails.push(style.dim(&format!("via {}{}", r.md_provider, extra)));
-    }
-    if r.on_models_dev || r.on_openrouter || r.vendor_page.is_none() {
-        println!("  {}", avails.join("   "));
-    }
-    if r.decision {
-        println!("  decision model: probabilities for the options you give it, no text");
-    }
-    for e in &r.endpoints {
-        println!("  endpoint  {e}");
-    }
-    let mut status = r.status.clone();
-    if !r.aliases.is_empty() {
-        status.push(format!("also called {}", r.aliases.join(", ")));
-    }
-    if !r.retired.is_empty() {
-        status.push(format!("replaces {}", r.retired.join(", ")));
-    }
-    if !status.is_empty() {
-        println!("  {}", status.join("   "));
-    }
-
-    // context line (a decision model writes nothing, so it has no output limit)
-    if r.decision {
-        println!("  ctx {}", fmt_ctx(r.context));
-    } else {
-        println!(
-            "  ctx {}   max-out {}",
-            fmt_ctx(r.context),
-            fmt_ctx(r.max_output)
-        );
-    }
-
-    // pricing line (per 1M tokens USD)
-    let src = if r.price_source.is_empty() {
-        String::new()
-    } else {
-        style.dim(&format!("  [{}]", r.price_source))
-    };
-    if r.price_varies {
-        println!("  price varies with the model it picks{src}");
-    } else if r.decision {
-        println!(
-            "  in {} / out {}{}",
-            fmt_price(r.price_in),
-            if r.price_out == Some(0.0) { "free".into() } else { fmt_price(r.price_out) },
-            src
-        );
-    } else {
-        println!(
-            "  in {} / out {}   cache-read {}  cache-write {}{}",
-            fmt_price(r.price_in),
-            fmt_price(r.price_out),
-            fmt_price(r.price_cache_read),
-            fmt_price(r.price_cache_write),
-            src
-        );
-    }
-    if let Some(p) = &r.promo {
-        println!("  {}", style.green(&format!("{p}; the price above applies after that")));
-    }
-    if let Some(n) = &r.price_note {
-        println!("  {}", style.dim(n));
-    }
-
-    // capabilities line
-    let mut caps: Vec<String> = Vec::new();
-    if r.reasoning == Some(true) {
-        caps.push("reasoning".into());
-    }
-    if r.tool_call == Some(true) {
-        caps.push("tools".into());
-    }
-    if !r.modalities_in.is_empty() {
-        caps.push(format!("in: {}", r.modalities_in.join("+")));
-    }
-    if let Some(rd) = &r.release_date {
-        caps.push(format!("released {rd}"));
-    }
-    if !caps.is_empty() {
-        println!("  {}", style.dim(&caps.join("   ")));
-    }
-
-    // stats line (AA)
-    if r.tokens_per_sec.is_some() || r.ttft.is_some() || r.intelligence.is_some() {
-        let mut stats = Vec::new();
-        if let Some(t) = r.tokens_per_sec {
-            stats.push(format!("{:.0} tok/s", t));
-        }
-        if let Some(t) = r.ttft {
-            stats.push(format!("TTFT {:.2}s", t));
-        }
-        if let Some(i) = r.intelligence {
-            stats.push(format!("intelligence {:.1}", i));
-        }
-        println!("  {}", style.yellow(&stats.join("   ")));
-    }
-    println!();
-}
-
 fn print_json(list: &[ModelRow], errors: &[String], aa_enabled: bool) {
     let arr: Vec<Value> = list
         .iter()
@@ -1288,6 +1206,7 @@ fn print_json(list: &[ModelRow], errors: &[String], aa_enabled: bool) {
                     "models_dev_provider_count": r.md_provider_count,
                 },
                 "context": r.context,
+                "context_note": r.context_note,
                 "max_output": r.max_output,
                 "pricing_per_million_usd": {
                     "input": r.price_in,
@@ -1296,7 +1215,7 @@ fn print_json(list: &[ModelRow], errors: &[String], aa_enabled: bool) {
                     "cache_write": r.price_cache_write,
                     "source": r.price_source,
                     "varies_by_routed_model": r.price_varies,
-                    "promotion": r.promo,
+                    "promotion": r.promo.as_ref().map(|p| serde_json::json!({"text": p.text, "until": p.until})),
                     "note": r.price_note,
                 },
                 "kind": if r.decision { "decision" } else { "llm" },
@@ -1306,12 +1225,13 @@ fn print_json(list: &[ModelRow], errors: &[String], aa_enabled: bool) {
                 "status": r.status,
                 "vendor_page": r.vendor_page.as_ref().map(|(url, read)| serde_json::json!({"url": url, "read": read})),
                 "benchmarks": r.benchmarks.iter().map(|b| serde_json::json!({
-                    "name": b.name, "score": b.score, "by": b.by, "detail": b.detail,
+                    "name": b.name, "score": b.score, "by": b.by, "own_result": b.own, "detail": b.detail,
                     "source": b.source, "read": b.read,
                 })).collect::<Vec<_>>(),
                 "limits": r.limits.iter().map(|l| serde_json::json!({
                     "text": l.text, "source": l.source, "read": l.read,
                 })).collect::<Vec<_>>(),
+                "not_known": r.unknown,
                 "capabilities": {
                     "reasoning": r.reasoning,
                     "tool_call": r.tool_call,
@@ -1458,12 +1378,12 @@ mod tests {
         assert_eq!((r.context, r.price_in), (Some(384_000), Some(0.04)));
         assert_eq!(r.price_source, "docs.subq.ai");
         assert_eq!(r.vendor_page.as_ref().unwrap().1, "2026-12-12");
-        assert_eq!(r.promo.as_deref(), Some("free until 2026-12-13"));
+        assert_eq!(r.promo.as_ref().map(|p| p.until.as_str()), Some("2026-12-13"));
         // a retired name finds the model that answers for it now
         assert_eq!(lookup("subq-snap-1.2").values().next().unwrap().id, "subq-snap-1.3");
         // and the promotion is over the Monday after
         let later = lookup_on("snap", "2026-12-14", false);
-        assert_eq!(later.values().next().unwrap().promo, None);
+        assert!(later.values().next().unwrap().promo.is_none());
     }
 
     #[test]
@@ -1473,7 +1393,7 @@ mod tests {
         let r = &rows["subq-savant-1-4"];
         assert_eq!(r.md_provider, "subq");
         assert_eq!((r.price_in, r.price_out), (Some(0.1), Some(0.5)));
-        assert_eq!(r.promo.as_deref(), Some("free until 2026-12-13"));
+        assert_eq!(r.promo.as_ref().map(|p| p.until.as_str()), Some("2026-12-13"));
         assert!(!r.decision);
     }
 
@@ -1527,7 +1447,7 @@ mod tests {
         let rows = lookup("gpt-6.1-sol");
         let r = &rows["gpt-6-1-sol"];
         assert!(has_limit(r, "Costs more above 272k input tokens: $4 in / $15 out"));
-        assert!(has_limit(r, "At most 922k of the 1M context"));
+        assert!(has_limit(r, "At most 922k of the 1.05M context"));
     }
 
     #[test]
@@ -1569,5 +1489,110 @@ mod tests {
                 assert!(known.contains(&id) || vendor_id, "{m}");
             }
         }
+    }
+
+    // ---------- the text answer, as approved ----------
+    fn text(query: &str, id: &str, today: &str) -> String {
+        let rows = lookup_on(query, today, false);
+        let r = rows.values().find(|r| r.id == id).expect(id);
+        let plain = Style { on: false };
+        view::render(r, facts::day_number(today).unwrap(), &plain)
+    }
+
+    #[test]
+    fn a_decision_model_answer_reads_like_this() {
+        assert_eq!(
+            text("snap", "subq-snap-1.3", "2026-12-12"),
+            "\
+subq-snap-1.3   decision model, released 7 Dec 2026
+  free until 13 Dec, then $0.04 per M tokens in, output free    docs.subq.ai, read 12 Dec
+  images $0.08 per M tokens
+  reads 384k tokens, text and images
+  POST https://api.subq.ai/v1/systemone
+  not on OpenRouter or models.dev, only the vendor's own API
+  also called subq-snap-latest; replaces subq-snap-1.2,
+    subq-snap-1.1, subq-snap-preview
+  benchmarks
+    77    Decision Index v2.1, first of 29 decision models      Artificial Analysis, read 12 Dec
+  limits
+    Skips hard questions: answers 22% of Humanity's Last
+      Exam's multiple-choice questions, 2% of them all right    Artificial Analysis, read 12 Dec
+    At most 16 images, 256 questions and 2,500 options per
+      choice in one request                                     docs.subq.ai, read 12 Dec
+    Takes no files, only text and images                        docs.subq.ai, read 12 Dec
+    Keeps what you send up to 60 days unless zero retention
+      is on                                                     docs.subq.ai, read 12 Dec
+    Not known: SubQ publishes no list of weak spots
+"
+        );
+    }
+
+    #[test]
+    fn an_llm_answer_reads_like_this() {
+        assert_eq!(
+            text("opus-5.5", "claude-opus-5-5", "2026-12-12"),
+            "\
+claude-opus-5-5   LLM, released 22 Sep 2026
+  $4 in / $20 out per M tokens, cached $0.20 ($5 to write)      models.dev, today
+  reads 1M tokens, text, images and PDF; writes up to 128k;
+    reasons; calls tools
+  sold by anthropic, and on OpenRouter
+  benchmarks
+    59    Intelligence Index                                    Artificial Analysis, today
+          engineering 65, legal 58, security 29, 4 more
+    66.4  Terminal-Bench 4.0                                    Anthropic's own, 22 Sep
+          8 more of Anthropic's own, in --json
+  limits
+    On long unattended tasks it can end its turn with a
+      progress report before the work is done                   Anthropic, read 12 Dec
+    Its safety filters can refuse biology, security and
+      code-breaking questions, some harmless maths included     Anthropic, read 12 Dec
+    Temperature can't be set                                    models.dev, today
+    Knowledge ends Jun 2026                                     models.dev, today
+    Reasoning can't be turned off                               OpenRouter, today
+"
+        );
+    }
+
+    #[test]
+    fn a_fact_that_missed_the_monthly_check_shows_its_age() {
+        // read 2026-12-12; 45 days is the limit
+        let on_time = text("snap", "subq-snap-1.3", "2027-01-26");
+        assert!(on_time.contains("read 12 Dec\n"), "{on_time}");
+        let late = text("snap", "subq-snap-1.3", "2027-01-27");
+        assert!(late.contains("docs.subq.ai, read 12 Dec, 46 days ago"), "{late}");
+        assert!(!late.contains("free until"));
+    }
+
+    #[test]
+    fn nothing_known_is_said_out_loud() {
+        let t = text("drex-v2.0", "drex-v2.0", "2026-12-12");
+        assert!(t.contains("leaves OpenRouter 15 Dec 2026"), "{t}");
+        assert!(t.contains("Not known: no weak spots on file for this model"), "{t}");
+        assert!(text("span-01", "span-01", "2026-12-12").contains("context size not known"));
+        assert!(text("span-01", "span-01", "2026-12-12").contains("benchmarks: none on file"));
+        assert!(text("solon", "solon-1.0", "2026-12-12").contains("endpoint not known"));
+    }
+
+    #[test]
+    fn a_result_is_the_makers_own_only_on_the_makers_page() {
+        // addresses as models.dev gives them
+        let hf = "https://huggingface.co";
+        assert!(is_makers_page("anthropic", "https://www.anthropic.com/claude-opus-5-5"));
+        assert!(!is_makers_page("anthropic", "https://openai.com/index/introducing-gpt-5-5/"));
+        assert!(!is_makers_page("openai", "https://labs.scale.com/leaderboard/swe_bench_pro_public"));
+        assert!(is_makers_page("xai", "https://x.ai/news/grok-4-7"));
+        assert!(is_makers_page("google", "https://deepmind.google/models/model-cards/gemini-3-7-flash/"));
+        assert!(is_makers_page("zhipuai", &format!("{hf}/zai-org/GLM-4.7")));
+        assert!(is_makers_page("alibaba", &format!("{hf}/Qwen/Qwen3.6-35B-A3B")));
+        assert!(is_makers_page("xiaomi", &format!("{hf}/XiaomiMiMo/MiMo-V2.5")));
+        assert!(!is_makers_page("deepseek", &format!("{hf}/Qwen/Qwen3.6-35B-A3B")));
+    }
+
+    #[test]
+    fn an_id_is_shown_as_a_call_needs_it() {
+        assert_eq!(shown_id("typesafe/jev-1.14"), "jev-1.14");
+        assert_eq!(shown_id("perplexity/pplx-decider-v1.3:free"), "pplx-decider-v1.3");
+        assert_eq!(shown_id("databricks-gemini-3-5-flash"), "gemini-3-5-flash");
     }
 }
