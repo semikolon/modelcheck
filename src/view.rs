@@ -54,6 +54,9 @@ fn money(v: f64) -> String {
 }
 
 fn publisher(url: &str) -> String {
+    if url.starts_with("~/") || url.starts_with('/') {
+        return "own notes".into();
+    }
     let h = host(url);
     let is = |d: &str| h == d || h.ends_with(&format!(".{d}"));
     if is("artificialanalysis.ai") {
@@ -129,6 +132,7 @@ pub fn render(r: &ModelRow, today: i64, style: &Style) -> String {
     }
     listed(&mut out, r, style);
     benchmarks(&mut out, r, today, style);
+    own_tests(&mut out, r, today, style);
     limits(&mut out, r, today, style);
     out
 }
@@ -350,6 +354,18 @@ fn benchmarks(out: &mut String, r: &ModelRow, today: i64, style: &Style) {
             s.push(format!("first token after {t:.1} s"));
         }
         fact(out, 4, 2, &s.join(", "), &seen("Artificial Analysis", LIVE, today), style);
+    }
+}
+
+fn own_tests(out: &mut String, r: &ModelRow, today: i64, style: &Style) {
+    if r.own_tests.is_empty() {
+        return;
+    }
+    out.push_str(&format!("  {}\n", style.dim("own tests")));
+    for t in &r.own_tests {
+        let day = short_date(&t.date, today);
+        let when = t.on.as_ref().map_or(day.clone(), |v| format!("on {v}, {day}"));
+        fact(out, 4, 2, &t.text, &when, style);
     }
 }
 

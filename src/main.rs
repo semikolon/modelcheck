@@ -185,6 +185,15 @@ struct Limit {
     read: String,
 }
 
+// A result of the user's own, from their own facts file.
+#[derive(Clone, Debug, PartialEq)]
+struct OwnTest {
+    text: String,
+    on: Option<String>,
+    source: String,
+    date: String,
+}
+
 const LIVE: &str = "live";
 
 // ---------- Merged per-model record ----------
@@ -221,6 +230,7 @@ struct ModelRow {
     vendor_page: Option<(String, String)>, // (url, read) when a curated entry exists
     benchmarks: Vec<Benchmark>,
     limits: Vec<Limit>,
+    own_tests: Vec<OwnTest>,
     unknown: Option<String>, // what was looked for and is not published
     // capabilities
     reasoning: Option<bool>,
@@ -360,7 +370,7 @@ fn http_client() -> reqwest::Client {
 
 async fn run(needle: String, json_mode: bool, all_mode: bool) -> i32 {
     let client = http_client();
-    let curated = facts::load();
+    let (curated, own_problem) = facts::load_with_own();
     let aa_key = std::env::var("AA_API_KEY").ok().filter(|k| !k.is_empty());
 
     // Fan out concurrently.
@@ -376,7 +386,7 @@ async fn run(needle: String, json_mode: bool, all_mode: bool) -> i32 {
     let (md_res, mm_res, or_res, aa_res) = tokio::join!(md_fut, mm_fut, or_fut, aa_fut);
 
     let style = Style::new();
-    let mut source_errors: Vec<String> = Vec::new();
+    let mut source_errors: Vec<String> = own_problem.into_iter().collect();
 
     // Default: rows keyed by canonical model identity (dedup across providers,
     // first-party preferred). --all: keyed by raw id (every per-provider variant).
@@ -1065,6 +1075,12 @@ fn attach_curated_facts(curated: &Facts, rows: &mut BTreeMap<String, ModelRow>) 
                         read,
                     })
                 }
+                ("test", Some(text), ..) => row.own_tests.push(OwnTest {
+                    text: text.clone(),
+                    on: f.on.clone(),
+                    source,
+                    date: read,
+                }),
                 ("unknown", Some(text), ..) => row.unknown = Some(text.clone()),
                 _ => {} // facts.rs pins every entry's shape in a test
             }
@@ -1244,6 +1260,9 @@ fn print_json(list: &[ModelRow], errors: &[String], aa_enabled: bool) {
                     "text": l.text, "source": l.source, "read": l.read,
                 })).collect::<Vec<_>>(),
                 "not_known": r.unknown,
+                "own_tests": r.own_tests.iter().map(|t| serde_json::json!({
+                    "text": t.text, "on": t.on, "source": t.source, "date": t.date,
+                })).collect::<Vec<_>>(),
                 "capabilities": {
                     "reasoning": r.reasoning,
                     "tool_call": r.tool_call,
@@ -1574,6 +1593,39 @@ claude-opus-5-5   LLM, released 22 Sep 2026
         let late = text("snap", "subq-snap-1.3", "2027-01-27");
         assert!(late.contains("docs.subq.ai, read 12 Dec, 46 days ago"), "{late}");
         assert!(!late.contains("free until"));
+    }
+
+    #[test]
+    fn own_tests_stand_between_the_benchmarks_and_the_limits() {
+        let mut curated = facts::load();
+        facts::add_own(
+            &mut curated,
+            r#"{"facts":[
+              {"models":["subq-snap-1.3"],"kind":"test","on":"Snap 1.2","text":"Sorts 9 of 10 tickets right (Jev 8)",
+               "source":{"url":"~/notes/tickets.md","read":"2026-11-23"}},
+              {"models":["subq-snap-1.3"],"kind":"test","text":"Answers in 0.5 s",
+               "source":{"url":"~/notes/tickets.md","read":"2026-12-10"}}]}"#,
+        )
+        .unwrap();
+        let needle = norm("snap");
+        let today = facts::day_number("2026-12-12").unwrap();
+        let mut rows = BTreeMap::new();
+        merge_curated_models(&curated, &Query::new(&needle, &curated), today, &mut rows);
+        attach_curated_facts(&curated, &mut rows);
+        let t = view::render(rows.values().next().unwrap(), today, &Style { on: false });
+        assert!(
+            t.contains(
+                "\
+  own tests
+    Sorts 9 of 10 tickets right (Jev 8)                         on Snap 1.2, 23 Nov
+    Answers in 0.5 s                                            10 Dec
+  limits
+"
+            ),
+            "{t}"
+        );
+        // without such a file the section is not there at all
+        assert!(!text("snap", "subq-snap-1.3", "2026-12-12").contains("own tests"));
     }
 
     #[test]

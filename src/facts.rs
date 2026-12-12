@@ -8,6 +8,7 @@
 
 use serde::Deserialize;
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const FACTS_JSON: &str = include_str!("../data/facts.json");
@@ -18,7 +19,10 @@ pub const STALE_DAYS: i64 = 45;
 pub struct Source {
     pub url: String,
     pub read: String,
+    /// The sentence that carries the fact, looked for by `--check-facts`.
     pub quote: Option<String>,
+    /// Why a person has to read this one, where there is no quote.
+    pub by_hand: Option<String>,
 }
 
 #[derive(Deserialize, Clone, Debug)]
@@ -55,7 +59,10 @@ pub struct CuratedModel {
 #[derive(Deserialize, Clone, Debug)]
 pub struct Fact {
     pub models: Vec<String>,
+    /// "limit", "unknown" or "benchmark"; "test" only in someone's own file.
     pub kind: String,
+    /// The version a test ran on, where the model has moved on since.
+    pub on: Option<String>,
     pub text: Option<String>,
     pub name: Option<String>,
     pub score: Option<String>,
@@ -66,12 +73,50 @@ pub struct Fact {
 
 #[derive(Deserialize, Debug)]
 pub struct Facts {
+    #[serde(default)]
     pub models: Vec<CuratedModel>,
+    #[serde(default)]
     pub facts: Vec<Fact>,
 }
 
+/// The facts compiled in, and nothing else.
 pub fn load() -> Facts {
     serde_json::from_str(FACTS_JSON).expect("data/facts.json is valid (pinned by a test)")
+}
+
+fn home(path: &str) -> PathBuf {
+    match (path.strip_prefix("~/"), std::env::var_os("HOME")) {
+        (Some(rest), Some(h)) => PathBuf::from(h).join(rest),
+        _ => PathBuf::from(path),
+    }
+}
+
+/// The compiled-in facts and the user's own, from `MODELCHECK_FACTS` or
+/// `~/.config/modelcheck/facts.json`. No such file is the ordinary case; one
+/// that can't be read is said out loud and leaves the rest of the answer whole.
+pub fn load_with_own() -> (Facts, Option<String>) {
+    let given = std::env::var("MODELCHECK_FACTS").ok().filter(|p| !p.is_empty());
+    let shown = given.clone().unwrap_or("~/.config/modelcheck/facts.json".into());
+    let mut all = load();
+    let text = match std::fs::read_to_string(home(&shown)) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound && given.is_none() => return (all, None),
+        Err(e) => return (all, Some(format!("own facts {shown}: {e}"))),
+    };
+    match add_own(&mut all, &text) {
+        Ok(()) => (all, None),
+        Err(e) => (all, Some(format!("own facts {shown}: {e}"))),
+    }
+}
+
+pub fn add_own(all: &mut Facts, text: &str) -> Result<(), String> {
+    let own: Facts = serde_json::from_str(text).map_err(|e| e.to_string())?;
+    if let Some(f) = own.facts.iter().find(|f| f.kind == "test" && f.text.is_none()) {
+        return Err(format!("a test of {} has no text", f.models.join(", ")));
+    }
+    all.models.extend(own.models);
+    all.facts.extend(own.facts);
+    Ok(())
 }
 
 // ---------- dates (ISO strings, no date crate needed) ----------
@@ -165,24 +210,36 @@ impl Facts {
     }
 }
 
-/// Opens every page that allows it and reports the facts it no longer states.
+/// Opens every page that allows it, and every note of the user's own that a
+/// test quotes, and reports the facts they no longer state.
 /// Exit 0 = all still there, 1 = something to look at.
 pub async fn check(client: &reqwest::Client) -> i32 {
-    let items = load().check_items();
-    let mut pages: BTreeMap<String, Option<String>> = BTreeMap::new();
+    let (all, problem) = load_with_own();
+    if let Some(p) = &problem {
+        println!("NOT READ  {p}");
+    }
+    let items = all.check_items();
+    let mut pages: BTreeMap<String, Result<String, String>> = BTreeMap::new();
     for it in items.iter().filter(|i| i.source.quote.is_some()) {
-        pages.entry(it.source.url.clone()).or_insert(None);
+        pages.entry(it.source.url.clone()).or_insert(Err("no answer".into()));
     }
     let mut set = tokio::task::JoinSet::new();
-    for url in pages.keys().cloned() {
+    for url in pages.keys().cloned().collect::<Vec<_>>() {
+        if !url.starts_with("http") {
+            let note = std::fs::read_to_string(home(&url));
+            let note = note.map(|t| plain(&t)).map_err(|e| e.to_string());
+            pages.insert(url, note);
+            continue;
+        }
         let c = client.clone();
         set.spawn(async move {
             let body = async {
-                let r = c.get(&url).timeout(Duration::from_secs(20)).send().await.ok()?;
+                let r = c.get(&url).timeout(Duration::from_secs(20)).send().await;
+                let r = r.map_err(|_| "no answer".to_string())?;
                 if !r.status().is_success() {
-                    return None;
+                    return Err(format!("HTTP {}", r.status().as_u16()));
                 }
-                r.text().await.ok()
+                r.text().await.map_err(|_| "cut off".to_string())
             }
             .await;
             (url, body)
@@ -197,10 +254,10 @@ pub async fn check(client: &reqwest::Client) -> i32 {
     for it in &items {
         match &it.source.quote {
             None => by_hand.entry(it.source.url.as_str()).or_default().push(it),
-            Some(q) => match pages.get(&it.source.url).and_then(|p| p.as_ref()) {
-                None => unread.push(it),
-                Some(p) if p.contains(&plain(q)) => same += 1,
-                Some(_) => gone.push(it),
+            Some(q) => match &pages[&it.source.url] {
+                Err(why) => unread.push((it, why)),
+                Ok(p) if p.contains(&plain(q)) => same += 1,
+                Ok(_) => gone.push(it),
             },
         }
     }
@@ -208,22 +265,23 @@ pub async fn check(client: &reqwest::Client) -> i32 {
     for it in &gone {
         println!("CHANGED  {}\n         {}", it.label, it.source.url);
     }
-    for it in &unread {
-        println!("NO PAGE  {}\n         {}", it.label, it.source.url);
+    for (it, why) in &unread {
+        println!("NO PAGE  {}\n         {} ({why})", it.label, it.source.url);
     }
     if !by_hand.is_empty() {
-        println!(
-            "Read these yourself (no automated reading allowed there, or nothing published to quote):"
-        );
+        println!("Read these in a browser:");
         let now = today();
         for (url, its) in &by_hand {
             let age = its.iter().filter_map(|i| age_days(&i.source.read, now)).max();
             let age = age.unwrap_or(i64::MAX);
             let late = if age > STALE_DAYS { "  OVERDUE" } else { "" };
-            println!("  {url}\n    {} facts, read {age} days ago{late}", its.len());
+            let why = its[0].source.by_hand.as_deref().unwrap_or("no quote");
+            let n = its.len();
+            let facts = if n == 1 { "fact" } else { "facts" };
+            println!("  {url}\n    {n} {facts}, read {age} days ago{late}; {why}");
         }
     }
-    i32::from(!gone.is_empty() || !unread.is_empty())
+    i32::from(!gone.is_empty() || !unread.is_empty() || problem.is_some())
 }
 
 #[cfg(test)]
@@ -236,11 +294,11 @@ mod tests {
         for it in f.check_items() {
             assert!(it.source.url.starts_with("https://"), "{}", it.label);
             assert!(day_number(&it.source.read).is_some(), "{}", it.label);
-            // Artificial Analysis forbids automated reading: never a quote to fetch.
+            // a quote to look for, or the reason a person has to look: never neither
+            assert!(it.source.quote.is_some() != it.source.by_hand.is_some(), "{}", it.label);
+            // Artificial Analysis forbids scripts, so nothing there is ever fetched
             if it.source.url.contains("artificialanalysis.ai") {
                 assert!(it.source.quote.is_none(), "{}", it.label);
-            } else if !it.label.contains("publishes no") {
-                assert!(it.source.quote.is_some(), "{}", it.label);
             }
         }
         for x in &f.facts {
@@ -250,6 +308,18 @@ mod tests {
                 k => panic!("unknown kind {k}"),
             }
         }
+    }
+
+    #[test]
+    fn own_facts_join_the_compiled_ones_and_a_broken_file_changes_nothing() {
+        let mut all = load();
+        let (models, facts) = (all.models.len(), all.facts.len());
+        for broken in ["{", r#"{"facts":[{"models":["jev-1.14"],"kind":"test","source":{"url":"~/n.md","read":"2026-12-01"}}]}"#] {
+            assert!(add_own(&mut all, broken).is_err());
+            assert_eq!((all.models.len(), all.facts.len()), (models, facts));
+        }
+        add_own(&mut all, r#"{"facts":[{"models":["jev-1.14"],"kind":"test","text":"Sorts 9 of 10 tickets right","source":{"url":"~/n.md","read":"2026-12-01"}}]}"#).unwrap();
+        assert_eq!(all.facts.len(), facts + 1);
     }
 
     #[test]

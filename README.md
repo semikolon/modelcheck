@@ -57,13 +57,26 @@ A promotion is printed with its last day and the price that follows, and is gone
 day after. A model its vendor has switched off, or answers with another model, says so
 first among its limits: the catalogues keep listing such models at their old price.
 
+**Your own test results** can stand beside them, under *own tests*. Put them in
+`~/.config/modelcheck/facts.json` (or the file `MODELCHECK_FACTS` names), which never
+leaves your machine:
+
+```json
+{"facts": [{"models": ["jev-1.14"], "kind": "test", "text": "Sorts 46 of 50 tickets right",
+  "source": {"url": "~/notes/tickets.md", "read": "2026-12-01", "quote": "46 of 50"}}]}
+```
+
+`read` is the day of the test, `on` (optional) the version it ran on if the model has
+moved on since. `--check-facts` looks for the `quote` in your note as it does on a page.
+
 `data/facts.json` holds the facts no catalogue has: weak spots vendors document
 (Jev can't count reliably), request limits, shutdown dates, and a few benchmark places. To add or
 correct one, open the page, write the fact with `url`, `read` and a short `quote`
 of the sentence that carries it, then run `modelcheck --check-facts`. The check
 opens every quoted page and lists the facts whose sentence is gone; run it monthly.
-Artificial Analysis's terms don't allow automated reading of its site, so facts
-from there carry no quote, are never fetched, and are listed for reading by hand.
+Where a program may not or can't read the page, the source says why in `by_hand`
+instead of carrying a quote: Artificial Analysis's terms forbid scripts, and Nace.AI
+lets only browsers in. Those are never fetched, and are listed for reading by hand.
 
 ## What an answer looks like
 
