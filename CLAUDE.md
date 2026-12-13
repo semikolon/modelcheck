@@ -17,7 +17,8 @@ cargo install --path . --root ~/.local --force
 ## This repository is public
 
 Facts come from pages anyone can open. Measurements made with someone's own data, names, keys and paths from a
-private machine stay out of the code, the facts, the tests and the commit messages.
+private machine stay out of the code, the facts, the tests and the commit messages. Someone's own results go in
+`~/.config/modelcheck/facts.json`, which the command reads beside the facts here (`kind` `test`).
 
 ## Adding or correcting a fact
 
@@ -28,7 +29,8 @@ private machine stay out of the code, the facts, the tests and the commit messag
    correct the fact itself, not only its quote.
 
 **Artificial Analysis's site is read in a browser, never by a program** (`curl`, a fetch tool, code in this repo): its
-terms forbid scripts. Facts from there carry no `quote`. Its indexes reach the tool through OpenRouter's catalogue.
+terms forbid scripts. Its indexes reach the tool through OpenRouter's catalogue. A page a program may not or can't
+read gets `by_hand` with the reason in place of a `quote`; a browser check is a no, never something to get around.
 
 Something looked for and not published is a fact too: `"kind": "unknown"`, printed as *Not known*. A model with
 nothing on file says so; silence would read as "no limits".
