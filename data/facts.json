@@ -237,18 +237,30 @@
     "subq-savant-latest"
    ],
    "retired": [
-    "subq-preview"
+    "subq-preview",
+    "subq-1p2-medium"
    ],
    "kind": "llm",
+   "status": "preview",
+   "context": 4000000,
+   "input": [
+    "text",
+    "image"
+   ],
+   "price_in": 0.1,
+   "price_out": 0.5,
+   "price_cache_read": 0.01,
+   "price_note": "SubQ's pricing page says 50% off after 20 Dec, naming no end date",
    "endpoint": "POST https://api.subq.ai/v1/chat/completions or /v1/responses",
+   "released": "2026-12-02",
    "source": {
-    "url": "https://docs.subq.ai/markdown/using-the-api/release-notes.md",
-    "read": "2026-12-12",
-    "quote": "Input costs $0.10 per 1M tokens, cached input $0.01, and output $0.50."
+    "url": "https://subq.ai/pricing",
+    "read": "2026-12-20",
+    "quote": "until Dec 20, 11:59 PM PST, then 50% off."
    },
    "promo": {
     "text": "free",
-    "until": "2026-12-13"
+    "until": "2026-12-20"
    }
   },
   {
@@ -704,7 +716,7 @@
    "text": "Input and output share the 4M-token window",
    "source": {
     "url": "https://docs.subq.ai/markdown/using-the-api/faq.md",
-    "read": "2026-12-12",
+    "read": "2026-12-20",
     "quote": "4M tokens, shared between input and output."
    }
   },
@@ -713,11 +725,47 @@
     "subq-savant-1.4"
    ],
    "kind": "limit",
-   "text": "Always reasons before it answers; low effort is the least",
+   "text": "Always reasons before it answers, billed as output; low effort is the least, and reasoning_effort \"none\" returns 400",
    "source": {
     "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
-    "read": "2026-12-12",
-    "quote": "Savant always reasons before it answers"
+    "read": "2026-12-20",
+    "quote": "Reasoning cannot be turned off: `none` returns `400`."
+   }
+  },
+  {
+   "models": [
+    "subq-savant-1.4"
+   ],
+   "kind": "limit",
+   "text": "Samples at temperature 1 only; Chat Completions returns 400 for any other value",
+   "source": {
+    "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
+    "read": "2026-12-20",
+    "quote": "Omit it or send `1`. Chat Completions returns `400` for any other value."
+   }
+  },
+  {
+   "models": [
+    "subq-savant-1.4"
+   ],
+   "kind": "limit",
+   "text": "On the starting plan, at most 250 requests, 5M tokens in and 500k out a minute, and 10 requests at once; $100 of credit bought doubles that, $500 quadruples it",
+   "source": {
+    "url": "https://docs.subq.ai/markdown/using-the-api/rate-limits.md",
+    "read": "2026-12-20",
+    "quote": "| Start | $0 | Savant | 250 | 5M | 500K | 10 | 5M |"
+   }
+  },
+  {
+   "models": [
+    "subq-savant-1.4"
+   ],
+   "kind": "limit",
+   "text": "Responses conversations and uploaded files stay until you delete them, past the 60 days",
+   "source": {
+    "url": "https://docs.subq.ai/markdown/using-the-api/faq.md",
+    "read": "2026-12-20",
+    "quote": "Responses API conversations and uploaded files are kept until you delete them."
    }
   },
   {
@@ -1088,13 +1136,14 @@
   },
   {
    "models": [
-    "subq-snap-1.3"
+    "subq-snap-1.3",
+    "subq-savant-1.4"
    ],
    "kind": "unknown",
    "text": "SubQ publishes no list of weak spots",
    "source": {
     "url": "https://docs.subq.ai/llms-full.txt",
-    "read": "2026-12-12",
+    "read": "2026-12-20",
     "by_hand": "nothing published to quote"
    }
   }

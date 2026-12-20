@@ -232,6 +232,7 @@ struct ModelRow {
     limits: Vec<Limit>,
     own_tests: Vec<OwnTest>,
     unknown: Option<String>, // what was looked for and is not published
+    silent: Vec<&'static str>, // catalogues that gave no answer this time
     // capabilities
     reasoning: Option<bool>,
     tool_call: Option<bool>,
@@ -422,7 +423,14 @@ async fn run(needle: String, json_mode: bool, all_mode: bool) -> i32 {
         Err(e) => source_errors.push(format!("models.dev benchmarks: {e}")),
     }
     attach_curated_facts(&curated, &mut rows);
+    let silent: Vec<&'static str> = [("models.dev", md_res.is_err()), ("OpenRouter", or_res.is_err())]
+        .into_iter()
+        .filter_map(|(name, failed)| failed.then_some(name))
+        .collect();
     let mut list: Vec<ModelRow> = rows.into_values().collect();
+    for row in &mut list {
+        row.silent = silent.clone();
+    }
     list.sort_by_key(|a| a.sort_key(&needle));
 
     if json_mode {
@@ -434,7 +442,7 @@ async fn run(needle: String, json_mode: bool, all_mode: bool) -> i32 {
         eprintln!("{} no models matched \"{}\"", style.yellow("✗"), needle);
         if !source_errors.is_empty() {
             eprintln!(
-                "{} sources unavailable: {}",
+                "{} it may still exist, since some sources did not answer: {}",
                 style.dim("·"),
                 source_errors.join(", ")
             );
@@ -907,6 +915,7 @@ fn is_makers_page(maker: &str, url: &str) -> bool {
     let org = url.split("huggingface.co/").nth(1).and_then(|p| p.split('/').next());
     let known: &[&str] = match maker {
         "xai" => &["x.ai"],
+        "subquadratic" => &["subq.ai"],
         "zhipuai" => &["z.ai", "zai-org"],
         "alibaba" => &["qwen.ai", "alibabacloud.com", "qwen"],
         "moonshotai" => &["kimi.com", "moonshot.ai"],
@@ -1025,6 +1034,7 @@ fn merge_curated_models(
             if row.price_source.is_empty() && c.price_in.is_some() {
                 row.price_in = c.price_in;
                 row.price_out = c.price_out;
+                row.price_cache_read = c.price_cache_read;
                 row.price_source = host(&c.source.url);
             }
             if row.price_note.is_none() {
@@ -1045,6 +1055,11 @@ fn merge_curated_models(
                 push_new(&mut row.aliases, shown_id(a));
             }
             row.retired = c.retired.clone();
+            if let Some(s) = &c.status {
+                // the maker's word replaces a catalogue's ("beta")
+                row.status.retain(|x| x.contains(' '));
+                row.status.insert(0, s.clone());
+            }
             row.vendor_page = Some((c.source.url.clone(), c.source.read.clone()));
         }
     }
@@ -1424,8 +1439,53 @@ mod tests {
         let r = &rows["subq-savant-1-4"];
         assert_eq!(r.md_provider, "subq");
         assert_eq!((r.price_in, r.price_out), (Some(0.1), Some(0.5)));
-        assert_eq!(r.promo.as_ref().map(|p| p.until.as_str()), Some("2026-12-13"));
+        assert_eq!(r.promo.as_ref().map(|p| p.until.as_str()), Some("2026-12-20"));
+        assert_eq!(r.status, ["preview"], "the maker's word, not the catalogue's \"beta\"");
         assert!(!r.decision);
+    }
+
+    // what the answer is built from when both catalogues fail
+    fn without_catalogues(query: &str, today: &str) -> BTreeMap<String, ModelRow> {
+        let needle = norm(query);
+        let curated = facts::load();
+        let mut rows = BTreeMap::new();
+        let day = facts::day_number(today).unwrap();
+        merge_curated_models(&curated, &Query::new(&needle, &curated), day, &mut rows);
+        attach_curated_facts(&curated, &mut rows);
+        rows
+    }
+
+    #[test]
+    fn savant_is_answered_from_its_vendors_pages_when_no_catalogue_answers() {
+        let rows = without_catalogues("savant", "2026-12-20");
+        let r = &rows["subq-savant-1-4"];
+        assert_eq!(
+            (r.context, r.price_in, r.price_out, r.price_cache_read),
+            (Some(4_000_000), Some(0.1), Some(0.5), Some(0.01))
+        );
+        assert_eq!(r.price_source, "subq.ai");
+        assert_eq!(r.status, ["preview"]);
+        assert_eq!(r.modalities_in, ["text", "image"]);
+        assert!(has_limit(r, "temperature 1 only"));
+        assert!(has_limit(r, "250 requests"));
+        assert_eq!(without_catalogues("subq-1p2-medium", "2026-12-20").len(), 1);
+    }
+
+    #[test]
+    fn a_catalogue_that_did_not_answer_is_not_said_to_lack_the_model() {
+        let day = facts::day_number("2026-12-20").unwrap();
+        let listing = |silent: &[&'static str]| {
+            let mut r = without_catalogues("savant", "2026-12-20")["subq-savant-1-4"].clone();
+            r.silent = silent.to_vec();
+            view::render(&r, day, &Style { on: false })
+        };
+        let one = listing(&["models.dev"]);
+        assert!(one.contains("  not on OpenRouter, models.dev did not answer\n"), "{one}");
+        let both = listing(&["models.dev", "OpenRouter"]);
+        assert!(both.contains("  models.dev and OpenRouter did not answer\n"), "{both}");
+        assert!(!both.contains("not on"), "{both}");
+        let none = listing(&[]);
+        assert!(none.contains("not on OpenRouter or models.dev, only the vendor's own API"), "{none}");
     }
 
     #[test]
@@ -1663,6 +1723,8 @@ claude-opus-5-5   LLM, released 22 Sep 2026
         assert!(!is_makers_page("anthropic", "https://openai.com/index/introducing-gpt-5-5/"));
         assert!(!is_makers_page("openai", "https://labs.scale.com/leaderboard/swe_bench_pro_public"));
         assert!(is_makers_page("xai", "https://x.ai/news/grok-4-7"));
+        // models.dev names SubQ "subquadratic"; its pages are on subq.ai
+        assert!(is_makers_page("subquadratic", "https://subq.ai/introducing-subq-savant"));
         assert!(is_makers_page("google", "https://deepmind.google/models/model-cards/gemini-3-7-flash/"));
         assert!(is_makers_page("zhipuai", &format!("{hf}/zai-org/GLM-4.7")));
         assert!(is_makers_page("alibaba", &format!("{hf}/Qwen/Qwen3.6-35B-A3B")));

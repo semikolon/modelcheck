@@ -43,12 +43,15 @@ pub struct CuratedModel {
     #[serde(default)]
     pub retired: Vec<String>,
     pub kind: String,
+    /// The maker's word for the release stage ("preview").
+    pub status: Option<String>,
     pub context: Option<u64>,
     pub context_note: Option<String>,
     #[serde(default)]
     pub input: Vec<String>,
     pub price_in: Option<f64>,
     pub price_out: Option<f64>,
+    pub price_cache_read: Option<f64>,
     pub price_note: Option<String>,
     pub promo: Option<Promo>,
     pub endpoint: Option<String>,

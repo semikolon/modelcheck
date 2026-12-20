@@ -251,16 +251,25 @@ fn listed(out: &mut String, r: &ModelRow, style: &Style) {
             n => format!("sold by {} and {} others", r.md_provider, n - 1),
         });
     }
-    match (r.on_openrouter, at.is_empty()) {
-        (true, true) => at.push("sold on OpenRouter".into()),
-        (true, false) => at.push("and on OpenRouter".into()),
-        (false, false) => at.push("not on OpenRouter".into()),
-        (false, true) if r.endpoints.is_empty() => {
-            at.push("not on OpenRouter or models.dev".into())
-        }
-        (false, true) => {
-            at.push("not on OpenRouter or models.dev, only the vendor's own API".into())
-        }
+    if r.on_openrouter {
+        at.push(if at.is_empty() { "sold on OpenRouter" } else { "and on OpenRouter" }.into());
+    }
+    // A catalogue that gave no answer says nothing about the model.
+    let silent = |name: &str| r.silent.contains(&name);
+    let mut absent = Vec::new();
+    if !r.on_openrouter && !silent("OpenRouter") {
+        absent.push("OpenRouter");
+    }
+    if !r.on_openrouter && !r.on_models_dev && !silent("models.dev") {
+        absent.push("models.dev");
+    }
+    if !absent.is_empty() {
+        let only = absent.len() == 2 && !r.endpoints.is_empty();
+        let only = if only { ", only the vendor's own API" } else { "" };
+        at.push(format!("not on {}{only}", absent.join(" or ")));
+    }
+    if !r.silent.is_empty() {
+        at.push(format!("{} did not answer", r.silent.join(" and ")));
     }
     fact(out, 2, 2, &at.join(", "), "", style);
     let mut names = Vec::new();

@@ -34,7 +34,9 @@ into one row per model:
   one carries no suffix (`gemini-3-1-pro` ⇐ `google/gemini-3.1-pro-preview`).
 - **`--all`**: every per-provider variant (Bedrock regional profiles, gateways).
 - **Failure-tolerant**: each source is independently timed out (8s); a dead
-  source is named at the end and never stops the others.
+  source is named at the end and never stops the others. A model with a price in
+  `data/facts.json` (SubQ Savant, SubQ Snap) is answered even then, and a catalogue
+  that gave no answer is named, never reported as not listing the model.
 - **`--json`**: structured output for scripting.
 
 ## Decision models
