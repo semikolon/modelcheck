@@ -1037,14 +1037,11 @@ fn merge_curated_models(
                 row.price_cache_read = c.price_cache_read;
                 row.price_source = host(&c.source.url);
             }
+            let promo = c.promo.as_ref().filter(|p| facts::promo_active(p, today));
             if row.price_note.is_none() {
-                row.price_note = c.price_note.clone();
+                row.price_note = promo.and_then(|p| p.note.clone()).or_else(|| c.price_note.clone());
             }
-            row.promo = c
-                .promo
-                .as_ref()
-                .filter(|p| facts::promo_active(p, today))
-                .cloned();
+            row.promo = promo.cloned();
             if let Some(e) = &c.endpoint {
                 // the vendor's own endpoint goes before a gateway's
                 if !row.endpoints.contains(e) {
@@ -1423,13 +1420,16 @@ mod tests {
         assert!(!r.on_openrouter && !r.on_models_dev && r.decision);
         assert_eq!((r.context, r.price_in), (Some(384_000), Some(0.04)));
         assert_eq!(r.price_source, "docs.subq.ai");
-        assert_eq!(r.vendor_page.as_ref().unwrap().1, "2026-12-12");
-        assert_eq!(r.promo.as_ref().map(|p| p.until.as_str()), Some("2026-12-13"));
+        assert_eq!(r.vendor_page.as_ref().unwrap().1, "2026-12-21");
+        assert_eq!(r.promo.as_ref().map(|p| p.until.as_str()), Some("2026-12-27"));
         // a retired name finds the model that answers for it now
         assert_eq!(lookup("subq-snap-1.2").values().next().unwrap().id, "subq-snap-1.3");
-        // and the promotion is over the Monday after
-        let later = lookup_on("snap", "2026-12-14", false);
-        assert!(later.values().next().unwrap().promo.is_none());
+        // and the promotion is over the day after it ends
+        let later = lookup_on("snap", "2026-12-28", false);
+        let r = later.values().next().unwrap();
+        assert!(r.promo.is_none());
+        // and the remark about the discounted images goes with it
+        assert_eq!(r.price_note.as_deref(), Some("images $0.08 per M tokens"));
     }
 
     #[test]
@@ -1607,8 +1607,9 @@ mod tests {
             text("snap", "subq-snap-1.3", "2026-12-12"),
             "\
 subq-snap-1.3   decision model, released 7 Dec 2026
-  free until 13 Dec, then $0.04 per M tokens in, output free    docs.subq.ai, read 12 Dec
-  images $0.08 per M tokens
+  half price, $0.02 per M tokens in, output free until 27
+    Dec, then $0.04 per M tokens in, output free                docs.subq.ai, read 21 Dec
+  images $0.08 per M tokens, $0.04 at half price
   reads 384k tokens, text and images
   POST https://api.subq.ai/v1/systemone
   not on OpenRouter or models.dev, only the vendor's own API
@@ -1621,7 +1622,7 @@ subq-snap-1.3   decision model, released 7 Dec 2026
       Exam's multiple-choice questions, 2% of them all right    Artificial Analysis, read 12 Dec
     At most 16 images, 256 questions and 2,500 options per
       choice in one request                                     docs.subq.ai, read 12 Dec
-    Takes no files, only text and images                        docs.subq.ai, read 12 Dec
+    Takes no files, only text and images                        docs.subq.ai, read 21 Dec
     Keeps what you send up to 60 days unless zero retention
       is on                                                     docs.subq.ai, read 12 Dec
     Not known: SubQ publishes no list of weak spots
@@ -1663,7 +1664,7 @@ claude-opus-5-5   LLM, released 22 Sep 2026
         assert!(on_time.contains("read 12 Dec\n"), "{on_time}");
         let late = text("snap", "subq-snap-1.3", "2027-01-27");
         assert!(late.contains("docs.subq.ai, read 12 Dec, 46 days ago"), "{late}");
-        assert!(!late.contains("free until"));
+        assert!(!late.contains("half price"));
     }
 
     #[test]

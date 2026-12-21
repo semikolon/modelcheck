@@ -32,6 +32,9 @@ pub struct Promo {
     /// The page that announces it, checked like every other source: a
     /// promotion that runs out or gets extended is a fact that goes stale.
     pub source: Option<Source>,
+    /// Stands in for the model's price note while the promotion runs, so a
+    /// remark about the discounted price goes with it.
+    pub note: Option<String>,
 }
 
 #[derive(Deserialize, Clone, Debug)]
@@ -368,7 +371,7 @@ mod tests {
 
     #[test]
     fn a_promotion_is_gone_the_day_after_it_ends() {
-        let p = Promo { text: "free".into(), until: "2026-12-13".into(), source: None };
+        let p = Promo { text: "free".into(), until: "2026-12-13".into(), source: None, note: None };
         assert!(promo_active(&p, day_number("2026-12-12").unwrap()));
         assert!(promo_active(&p, day_number("2026-12-13").unwrap()));
         assert!(!promo_active(&p, day_number("2026-12-14").unwrap()));
@@ -411,7 +414,7 @@ mod tests {
         // a model that has no promotion of its own in the facts
         let m = f.models.iter_mut().find(|m| m.id == "fastino/GLiDE").unwrap();
         assert!(m.promo.is_none());
-        m.promo = Some(Promo { text: "half price".into(), until: "2026-12-27".into(), source: Some(src) });
+        m.promo = Some(Promo { text: "half price".into(), until: "2026-12-27".into(), source: Some(src), note: None });
         let after = f.check_items();
         assert_eq!(after.len(), before + 1);
         assert!(after.iter().any(|i| i.label.contains("promotion") && i.source.url.contains("example.test")));

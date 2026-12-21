@@ -26,12 +26,18 @@
    "released": "2026-12-07",
    "source": {
     "url": "https://docs.subq.ai/markdown/using-the-api/release-notes.md",
-    "read": "2026-12-12",
+    "read": "2026-12-21",
     "quote": "Text input stays at $0.04 per 1M tokens, and output is free."
    },
    "promo": {
-    "text": "free",
-    "until": "2026-12-13"
+    "text": "half price, $0.02 per M tokens in, output free",
+    "until": "2026-12-27",
+    "source": {
+     "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
+     "read": "2026-12-21",
+     "quote": "SubQ Savant and SubQ Snap token prices are 50% off until December 27, 11:59 PM PST."
+    },
+    "note": "images $0.08 per M tokens, $0.04 at half price"
    }
   },
   {
@@ -250,7 +256,6 @@
    "price_in": 0.1,
    "price_out": 0.5,
    "price_cache_read": 0.01,
-   "price_note": "regular prices, twice the models page's; SubQ's pricing page lists them",
    "endpoint": "POST https://api.subq.ai/v1/chat/completions or /v1/responses",
    "released": "2026-12-02",
    "source": {
@@ -265,7 +270,8 @@
      "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
      "read": "2026-12-21",
      "quote": "SubQ Savant and SubQ Snap token prices are 50% off until December 27, 11:59 PM PST."
-    }
+    },
+    "note": "regular prices, twice the models page's; SubQ's pricing page lists them"
    }
   },
   {
@@ -696,8 +702,8 @@
    "text": "Takes no files, only text and images",
    "source": {
     "url": "https://docs.subq.ai/markdown/using-the-api/documents-and-images.md",
-    "read": "2026-12-12",
-    "quote": "SubQ Snap takes text and images, not files."
+    "read": "2026-12-21",
+    "quote": "Snap does not accept uploaded files."
    }
   },
   {
