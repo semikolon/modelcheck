@@ -1439,7 +1439,7 @@ mod tests {
         let r = &rows["subq-savant-1-4"];
         assert_eq!(r.md_provider, "subq");
         assert_eq!((r.price_in, r.price_out), (Some(0.1), Some(0.5)));
-        assert_eq!(r.promo.as_ref().map(|p| p.until.as_str()), Some("2026-12-20"));
+        assert_eq!(r.promo.as_ref().map(|p| p.until.as_str()), Some("2026-12-27"));
         assert_eq!(r.status, ["preview"], "the maker's word, not the catalogue's \"beta\"");
         assert!(!r.decision);
     }
@@ -1457,18 +1457,29 @@ mod tests {
 
     #[test]
     fn savant_is_answered_from_its_vendors_pages_when_no_catalogue_answers() {
-        let rows = without_catalogues("savant", "2026-12-20");
+        let rows = without_catalogues("savant", "2026-12-21");
         let r = &rows["subq-savant-1-4"];
         assert_eq!(
             (r.context, r.price_in, r.price_out, r.price_cache_read),
             (Some(4_000_000), Some(0.1), Some(0.5), Some(0.01))
         );
-        assert_eq!(r.price_source, "subq.ai");
+        assert_eq!(r.price_source, "docs.subq.ai");
+        // the half price runs through 27 December and is silent after it
+        let shown = view::render(r, facts::day_number("2026-12-21").unwrap(), &Style { on: false });
+        // the line wraps, so read it with its line breaks folded
+        let shown = shown.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(
+            shown.contains("half price, $0.05 in / $0.25 out per M tokens, cached $0.005 until 27 Dec, then $0.10 in / $0.50 out per M tokens, cached $0.01"),
+            "{shown}"
+        );
+        let after = without_catalogues("savant", "2026-12-28");
+        let later = view::render(&after["subq-savant-1-4"], facts::day_number("2026-12-28").unwrap(), &Style { on: false });
+        assert!(!later.contains("half price"), "{later}");
         assert_eq!(r.status, ["preview"]);
         assert_eq!(r.modalities_in, ["text", "image"]);
         assert!(has_limit(r, "temperature 1 only"));
         assert!(has_limit(r, "250 requests"));
-        assert_eq!(without_catalogues("subq-1p2-medium", "2026-12-20").len(), 1);
+        assert_eq!(without_catalogues("subq-1p2-medium", "2026-12-21").len(), 1);
     }
 
     #[test]

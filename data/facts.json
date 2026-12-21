@@ -211,8 +211,8 @@
    "released": "2026-10-14",
    "source": {
     "url": "https://docs.typesafe.ai/models.md",
-    "read": "2026-12-12",
-    "quote": "Jev 1.14 is the newest Jev release"
+    "read": "2026-12-21",
+    "quote": "| jev-latest | jev-1.14.0 | The latest stable release and the default in our client SDKs. |"
    },
    "context_note": "64k unless a special header is sent"
   },
@@ -224,8 +224,8 @@
    "endpoint": "POST https://api.typesafe.ai/v1/systemone",
    "source": {
     "url": "https://docs.typesafe.ai/models.md",
-    "read": "2026-12-12",
-    "quote": "| Model ID | jev-1.14.0 | jev-1.13.0 |"
+    "read": "2026-12-21",
+    "quote": "| Model ID | jev-1.16.0 | jev-1.14.0 | jev-1.13.0 |"
    },
    "context_note": "64k unless a special header is sent"
   },
@@ -250,17 +250,22 @@
    "price_in": 0.1,
    "price_out": 0.5,
    "price_cache_read": 0.01,
-   "price_note": "SubQ's pricing page says 50% off after 20 Dec, naming no end date",
+   "price_note": "regular prices, twice the models page's; SubQ's pricing page lists them",
    "endpoint": "POST https://api.subq.ai/v1/chat/completions or /v1/responses",
    "released": "2026-12-02",
    "source": {
-    "url": "https://subq.ai/pricing",
-    "read": "2026-12-20",
-    "quote": "until Dec 20, 11:59 PM PST, then 50% off."
+    "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
+    "read": "2026-12-21",
+    "quote": "Pricing: Text input ($0.05 / 1M tokens), Image input ($0.10 / 1M tokens), Cached input ($0.005 / 1M tokens), Output ($0.25 / 1M tokens)"
    },
    "promo": {
-    "text": "free",
-    "until": "2026-12-20"
+    "text": "half price, $0.05 in / $0.25 out per M tokens, cached $0.005",
+    "until": "2026-12-27",
+    "source": {
+     "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
+     "read": "2026-12-21",
+     "quote": "SubQ Savant and SubQ Snap token prices are 50% off until December 27, 11:59 PM PST."
+    }
    }
   },
   {
@@ -332,8 +337,8 @@
    "text": "Switched off at OpenAI on 11 December 2026; it names gpt-6.2-sol as the replacement",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations.md",
-    "read": "2026-12-12",
-    "quote": "| Dec 11, 2026 | gpt-5, gpt-5-2025-08-07 | Deprecated | gpt-6.2-sol | Jun 11, 2026 |"
+    "read": "2026-12-21",
+    "quote": "| Dec 11, 2026 | gpt-5, gpt-5-2025-08-07 | gpt-6.2-sol | Jun 11, 2026 |"
    }
   },
   {
@@ -344,8 +349,8 @@
    "text": "Switched off at OpenAI on 11 December 2026; it names gpt-6.1-terra as the replacement",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations.md",
-    "read": "2026-12-12",
-    "quote": "| Dec 11, 2026 | gpt-5-mini, gpt-5-mini-2025-08-07 | Deprecated | gpt-6.1-terra | Jun 11, 2026 |"
+    "read": "2026-12-21",
+    "quote": "| Dec 11, 2026 | gpt-5-mini, gpt-5-mini-2025-08-07 | gpt-6.1-terra | Jun 11, 2026 |"
    }
   },
   {
@@ -356,8 +361,8 @@
    "text": "Switched off at OpenAI on 11 December 2026; it names gpt-6-luna as the replacement",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations.md",
-    "read": "2026-12-12",
-    "quote": "| Dec 11, 2026 | gpt-5-nano, gpt-5-nano-2025-08-07 | Deprecated | gpt-6-luna | Jun 11, 2026 |"
+    "read": "2026-12-21",
+    "quote": "| Dec 11, 2026 | gpt-5-nano, gpt-5-nano-2025-08-07 | gpt-6-luna | Jun 11, 2026 |"
    }
   },
   {
@@ -368,8 +373,8 @@
    "text": "Switched off at OpenAI on 11 December 2026; it names gpt-6.2-sol as the replacement",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations.md",
-    "read": "2026-12-12",
-    "quote": "| Dec 11, 2026 | o3, o3-2025-04-16 | Deprecated | gpt-6.2-sol | Jun 11, 2026 |"
+    "read": "2026-12-21",
+    "quote": "| Dec 11, 2026 | o3, o3-2025-04-16 | gpt-6.2-sol | Jun 11, 2026 |"
    }
   },
   {
@@ -392,7 +397,7 @@
    "text": "OpenAI switches it off on 14 January 2027; it names gpt-6-luna as the replacement",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations.md",
-    "read": "2026-12-13",
+    "read": "2026-12-21",
     "quote": "| Jan 14, 2027 | gpt-4o, gpt-4o-2024-08-06, gpt-4o-2024-11-20 | Deprecated | gpt-6-luna | Oct 14, 2026 |"
    }
   },
@@ -464,7 +469,7 @@
    "text": "OpenAI switches it off on 1 April 2027; it names gpt-6.2-sol as the replacement",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations.md",
-    "read": "2026-12-12",
+    "read": "2026-12-21",
     "quote": "| Apr 1, 2027 | gpt-5.3-codex | Deprecated | gpt-6.2-sol | Oct 1, 2026 |"
    }
   },
@@ -473,11 +478,11 @@
     "gemini-4-argon"
    ],
    "kind": "limit",
-   "text": "From 15 December 2026 Google answers it with gemini-4-carbon, at that model's price",
+   "text": "From 15 December 2026 Google answers it with gemini-4-carbon, at that model's price; new projects can't call it",
    "source": {
     "url": "https://aistudio.google.com/docs/deprecations.md",
-    "read": "2026-12-12",
-    "quote": "will automatically route to gemini-4-carbon"
+    "read": "2026-12-21",
+    "quote": "automatically route to gemini-4-carbon at Gemini Carbon rates. New projects cannot call gemini-4-argon."
    }
   },
   {
@@ -512,7 +517,7 @@
    "text": "Google answers it with gemini-3.5-flash-lite, at that model's price",
    "source": {
     "url": "https://aistudio.google.com/docs/deprecations.md",
-    "read": "2026-12-12",
+    "read": "2026-12-21",
     "quote": "API requests to gemini-2.5-flash automatically route to the replacement model, gemini-3.5-flash-lite"
    }
   },
@@ -524,7 +529,7 @@
    "text": "Google answers it with gemini-3.8-flash, at that model's price",
    "source": {
     "url": "https://aistudio.google.com/docs/deprecations.md",
-    "read": "2026-12-12",
+    "read": "2026-12-21",
     "quote": "API requests to gemini-2.5-pro automatically route to the replacement model, gemini-3.8-flash"
    }
   },
@@ -1103,11 +1108,11 @@
     "gemini-4-carbon"
    ],
    "kind": "limit",
-   "text": "An ordinary call stops at 64k output tokens; longer answers need background mode",
+   "text": "An ordinary call stops at 64k output tokens; raise the limit for longer answers, up to the 1M window minus your input, and Google recommends background mode for those",
    "source": {
     "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md",
-    "read": "2026-12-12",
-    "quote": "Standard synchronous responses stop at 65,536 tokens."
+    "read": "2026-12-21",
+    "quote": "To generate longer responses, raise max_output_tokens above 65,536 (up to the unified 1M-token context window, minus your input tokens) and set background to true (recommended)"
    }
   },
   {

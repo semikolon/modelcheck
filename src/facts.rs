@@ -29,6 +29,9 @@ pub struct Source {
 pub struct Promo {
     pub text: String,
     pub until: String,
+    /// The page that announces it, checked like every other source: a
+    /// promotion that runs out or gets extended is a fact that goes stale.
+    pub source: Option<Source>,
 }
 
 #[derive(Deserialize, Clone, Debug)]
@@ -155,11 +158,42 @@ pub fn promo_active(p: &Promo, today: i64) -> bool {
 }
 
 // ---------- the monthly check ----------
-/// Text as the quotes are compared: links reduced to their label, emphasis,
-/// code marks and escapes dropped, whitespace collapsed.
+/// What a page's markup adds around a sentence and no reader sees: the `>` that
+/// starts each line of a quoted block, and the `<a id="…"></a>` anchors some
+/// pages put in front of a table's first cell.
+fn without_page_marks(s: &str) -> String {
+    let mut lines = String::with_capacity(s.len());
+    for line in s.lines() {
+        let mut l = line.trim_start();
+        while let Some(r) = l.strip_prefix('>') {
+            l = r.trim_start();
+        }
+        lines.push_str(l);
+        lines.push('\n');
+    }
+    let mut out = String::with_capacity(lines.len());
+    let mut rest = lines.as_str();
+    while let Some(open) = rest.find("<a id=\"") {
+        out.push_str(&rest[..open]);
+        match rest[open..].find('>') {
+            Some(end) => rest = &rest[open + end + 1..],
+            None => {
+                rest = &rest[open..];
+                break;
+            }
+        }
+    }
+    out.push_str(rest);
+    out.replace("</a>", "")
+}
+
+/// Text as the quotes are compared: quote marks and anchors dropped, links
+/// reduced to their label, emphasis, code marks and escapes dropped,
+/// whitespace collapsed.
 pub fn plain(s: &str) -> String {
+    let s = without_page_marks(s);
     let mut out = String::with_capacity(s.len());
-    let mut rest = s;
+    let mut rest = s.as_str();
     while let Some(open) = rest.find('[') {
         let (before, from) = rest.split_at(open);
         out.push_str(before);
@@ -209,7 +243,14 @@ impl Facts {
             ),
             source: f.source.clone(),
         });
-        models.chain(facts).collect()
+        let promos = self.models.iter().filter_map(|m| {
+            let p = m.promo.as_ref()?;
+            Some(CheckItem {
+                label: format!("{}: promotion until {}", m.name, p.until),
+                source: p.source.clone()?,
+            })
+        });
+        models.chain(promos).chain(facts).collect()
     }
 }
 
@@ -327,7 +368,7 @@ mod tests {
 
     #[test]
     fn a_promotion_is_gone_the_day_after_it_ends() {
-        let p = Promo { text: "free".into(), until: "2026-12-13".into() };
+        let p = Promo { text: "free".into(), until: "2026-12-13".into(), source: None };
         assert!(promo_active(&p, day_number("2026-12-12").unwrap()));
         assert!(promo_active(&p, day_number("2026-12-13").unwrap()));
         assert!(!promo_active(&p, day_number("2026-12-14").unwrap()));
@@ -338,6 +379,42 @@ mod tests {
         assert_eq!(day_number("1970-01-01"), Some(0));
         assert_eq!(day_number("2024-03-01").unwrap() - day_number("2024-02-28").unwrap(), 2);
         assert_eq!(day_number("not a date"), None);
+    }
+
+    #[test]
+    fn quotes_compare_past_quote_marks_and_anchors() {
+        // copied from Google's and OpenAI's deprecation pages, read 21 Dec 2026
+        let google = "\
+> `gemini-2.5-pro` is deprecated and is no longer available to select in Google AI
+> Studio. API requests to `gemini-2.5-pro` automatically route to the replacement
+> model, [`gemini-3.8-flash`](/docs/models/gemini-3.8-flash), at
+> [Gemini 3.8 Flash rates](/docs/pricing#gemini-3.8-flash).";
+        assert!(plain(google).contains(&plain(
+            "API requests to gemini-2.5-pro automatically route to the replacement model, gemini-3.8-flash, at Gemini 3.8 Flash rates."
+        )));
+        let openai = "| **Dec 11, 2026** | <a id=\"2026-06-11-gpt-5-and-o3-model-deprecations\"></a>`gpt-5`, `gpt-5-2025-08-07` | `gpt-6.2-sol` | Jun 11, 2026 |";
+        assert!(plain(openai).contains(&plain("| Dec 11, 2026 | gpt-5, gpt-5-2025-08-07 | gpt-6.2-sol | Jun 11, 2026 |")));
+        // a greater-than sign inside a line is a sign, not a quote mark
+        assert!(plain("a > b and\nc >= d").contains("a > b and c >= d"));
+    }
+
+    #[test]
+    fn a_promotion_is_checked_against_its_own_page() {
+        let mut f = load();
+        let before = f.check_items().len();
+        let src = Source {
+            url: "https://example.test/models.md".into(),
+            read: "2026-12-21".into(),
+            quote: Some("50% off until December 27".into()),
+            by_hand: None,
+        };
+        // a model that has no promotion of its own in the facts
+        let m = f.models.iter_mut().find(|m| m.id == "fastino/GLiDE").unwrap();
+        assert!(m.promo.is_none());
+        m.promo = Some(Promo { text: "half price".into(), until: "2026-12-27".into(), source: Some(src) });
+        let after = f.check_items();
+        assert_eq!(after.len(), before + 1);
+        assert!(after.iter().any(|i| i.label.contains("promotion") && i.source.url.contains("example.test")));
     }
 
     #[test]
