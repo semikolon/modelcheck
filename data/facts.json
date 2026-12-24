@@ -107,45 +107,29 @@
     "text",
     "image"
    ],
-   "price_in": 0.04,
+   "price_in": 0.035,
    "price_out": 0,
    "endpoint": "POST https://console.nace.ai/v1/systemone",
    "released": "2026-12-11",
    "source": {
     "url": "https://www.nace.ai/blog/drex-max-v2.md",
-    "read": "2026-12-12",
+    "read": "2026-12-24",
     "by_hand": "the site lets only browsers in"
-   }
-  },
-  {
-   "id": "drex-max-v1.2",
-   "name": "Drex Max v1.2",
-   "vendor": "Nace.AI",
+   },
    "also": [
-    "drex-latest"
+    "drex-latest",
+    "nacedm-latest"
    ],
    "retired": [
+    "drex-max-v1.2",
     "drex-max-v1.1",
     "drex-max-finance",
     "drex-v2.0",
     "drex-v1.5",
-    "drex-max"
-   ],
-   "kind": "decision",
-   "context": 262144,
-   "input": [
-    "text",
-    "image"
-   ],
-   "price_in": 0.04,
-   "price_out": 0,
-   "endpoint": "POST https://console.nace.ai/v1/systemone",
-   "released": "2026-11-25",
-   "source": {
-    "url": "https://www.nace.ai/drex.md",
-    "read": "2026-12-12",
-    "by_hand": "the site lets only browsers in"
-   }
+    "drex-max",
+    "drex-v1.0",
+    "drex-v1.1"
+   ]
   },
   {
    "id": "d1.2-ultra",
@@ -544,10 +528,10 @@
     "drex-v2.0"
    ],
    "kind": "limit",
-   "text": "Retired at Nace.AI, whose own API answers it with Drex Max v1.2",
+   "text": "Retired at Nace.AI, whose own API answers it with Drex Max v2",
    "source": {
     "url": "https://www.nace.ai/drex.md",
-    "read": "2026-12-12",
+    "read": "2026-12-24",
     "by_hand": "the site lets only browsers in"
    }
   },
@@ -865,7 +849,7 @@
   },
   {
    "models": [
-    "drex-max-v1.2"
+    "drex-max-v2"
    ],
    "kind": "benchmark",
    "name": "Decision Index v2.1",
@@ -876,7 +860,7 @@
     "read": "2026-12-12",
     "by_hand": "its terms forbid scripts"
    },
-   "note": "measured on v1.1, which v1.2 replaced"
+   "note": "measured on v1.1, which v1.2 and then v2 replaced"
   },
   {
    "models": [
@@ -904,13 +888,13 @@
   },
   {
    "models": [
-    "drex-max-v1.2"
+    "drex-max-v2"
    ],
    "kind": "limit",
    "text": "Reads only a selected part of a text longer than about 8,000 tokens",
    "source": {
     "url": "https://www.nace.ai/drex.md",
-    "read": "2026-12-12",
+    "read": "2026-12-24",
     "by_hand": "the site lets only browsers in"
    }
   },

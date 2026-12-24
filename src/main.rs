@@ -1720,7 +1720,7 @@ claude-opus-5-5   LLM, released 22 Sep 2026
         let mut rows = BTreeMap::new();
         merge_curated_models(&curated, &Query::new(&needle, &curated), 0, &mut rows);
         let ids: Vec<&str> = rows.values().map(|r| r.id.as_str()).collect();
-        assert_eq!(ids, ["drex-max-v1.2"]);
+        assert_eq!(ids, ["drex-max-v2"]);
         // a switched-off model is listed by the catalogues as if it were for sale
         let off = facts::load();
         let nano = off.facts.iter().find(|f| f.models == ["gpt-5-nano"]).unwrap();
